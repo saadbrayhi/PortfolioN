@@ -592,3 +592,19 @@ footer {
 .monogram .stage:disabled {
   cursor: default;
 }
+
+/* Start on the compositor before hydration. The same transform carries
+   the poster and live canvas through the first WebGL frame. */
+@media (prefers-reduced-motion: no-preference) {
+  .monogram .stage {
+    animation: sb-arrive 1.8s cubic-bezier(0.2, 0.55, 0.32, 1);
+  }
+  @keyframes sb-arrive {
+    from {
+      transform: translateY(3%) scale(0.91) rotate(-5deg);
+    }
+    to {
+      transform: translateY(0) scale(1) rotate(0deg);
+    }
+  }
+}

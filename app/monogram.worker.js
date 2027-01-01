@@ -9,7 +9,7 @@ const contours = [
 
 function makeParticles(compact) {
   const mask = new OffscreenCanvas(410, 232);
-  const ctx = mask.getContext("2d");
+  const ctx = mask.getContext("2d", { willReadFrequently: true });
   ctx.fill(new Path2D(contours.join(" ")), "evenodd");
   const pixels = ctx.getImageData(0, 0, mask.width, mask.height).data;
   const points = [];
@@ -98,7 +98,7 @@ function startMonogram(canvas, accentRgb, compact, initialSize) {
   }
 `;
 
-  function createPass(vertex, fragment) {
+  function linkProgram(vertex, fragment) {
     const program = gl.createProgram();
     for (const [type, source] of [
       [gl.VERTEX_SHADER, ribbonPath + vertex],
@@ -110,12 +110,16 @@ function startMonogram(canvas, accentRgb, compact, initialSize) {
         "#version 300 es\nprecision highp float;\n" + palette + source,
       );
       gl.compileShader(stage);
-      if (!gl.getShaderParameter(stage, gl.COMPILE_STATUS))
-        throw Error(gl.getShaderInfoLog(stage));
       gl.attachShader(program, stage);
       gl.deleteShader(stage);
     }
     gl.linkProgram(program);
+    return program;
+  }
+
+  // Submit both programs before querying either. Link status also covers
+  // shader compilation failures, avoiding four synchronous GPU round trips.
+  function createPass(program) {
     if (!gl.getProgramParameter(program, gl.LINK_STATUS))
       throw Error(gl.getProgramInfoLog(program));
     const vao = gl.createVertexArray();
@@ -139,7 +143,7 @@ function startMonogram(canvas, accentRgb, compact, initialSize) {
   }
 
   function startArtwork() {
-    const silk = createPass(
+    const silkProgram = linkProgram(
       `
     layout(location=0) in vec2 uv;
     out vec3 pos;
@@ -185,28 +189,7 @@ function startMonogram(canvas, accentRgb, compact, initialSize) {
     color=vec4(tone*alpha,alpha);
   }`,
     );
-    const points = [],
-      indices = [],
-      rows = compact ? 144 : 216,
-      cols = compact ? 18 : 24;
-    for (let i = 0; i <= rows; i++) {
-      for (let j = 0; j <= cols; j++) {
-        points.push(i / rows, (3 * j) / cols - 1.5);
-        if (i < rows && j < cols) {
-          const a = i * (cols + 1) + j,
-            b = a + cols + 1;
-          indices.push(a, b, a + 1, b, b + 1, a + 1);
-        }
-      }
-    }
-    upload(new Float32Array(points), 2);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(
-      gl.ELEMENT_ARRAY_BUFFER,
-      new Uint16Array(indices),
-      gl.STATIC_DRAW,
-    );
-    const dust = createPass(
+    const dustProgram = linkProgram(
       `
  layout(location=0) in vec4 particle;
 
@@ -285,6 +268,29 @@ function startMonogram(canvas, accentRgb, compact, initialSize) {
     );
 
     const particles = makeParticles(compact);
+    const points = [],
+      indices = [],
+      rows = compact ? 144 : 216,
+      cols = compact ? 18 : 24;
+    for (let i = 0; i <= rows; i++) {
+      for (let j = 0; j <= cols; j++) {
+        points.push(i / rows, (3 * j) / cols - 1.5);
+        if (i < rows && j < cols) {
+          const a = i * (cols + 1) + j,
+            b = a + cols + 1;
+          indices.push(a, b, a + 1, b, b + 1, a + 1);
+        }
+      }
+    }
+    const silk = createPass(silkProgram);
+    upload(new Float32Array(points), 2);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(
+      gl.ELEMENT_ARRAY_BUFFER,
+      new Uint16Array(indices),
+      gl.STATIC_DRAW,
+    );
+    const dust = createPass(dustProgram);
     upload(particles, 4);
     const size = gl.getUniformLocation(dust.program, "size");
     gl.enable(gl.BLEND);
