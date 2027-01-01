@@ -2,18 +2,20 @@
   font-family: Manrope;
   src: url(/assets/manrope.woff2);
   font-weight: 200 800;
-  font-display: swap;
+  font-display: optional;
 }
 * {
   box-sizing: border-box;
 }
 :root {
-  --ink: #161513;
-  --muted: #58544e;
-  --accent: #49443c;
-  --surface: #f6f2ea;
-  --line: #d4cec4;
-  --radius: 14px;
+  --ink: #221c18;
+  --muted: #5e5148;
+  --accent: #9b3025;
+  --accent-strong: #7b231c;
+  --panel: #ede3d4;
+  --surface: #faf4e9;
+  --line: #cabaac;
+  --radius: 5px;
   scroll-behavior: smooth;
 }
 body {
@@ -23,7 +25,7 @@ body {
     600 15px Manrope,
     sans-serif;
   margin: auto;
-  width: min(87%, 1280px);
+  width: min(90%, 1260px);
 }
 a,
 button {
@@ -32,7 +34,10 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  transition: 0.25s;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease;
 }
 button {
   cursor: pointer;
@@ -77,15 +82,20 @@ footer,
   justify-content: space-between;
 }
 header {
-  height: 94px;
+  height: 82px;
   border-bottom: 1px solid var(--line);
   position: relative;
   z-index: 2;
   font-weight: 700;
 }
 .brand {
-  font-size: 31px;
-  letter-spacing: -2px;
+  width: 47px;
+  height: 47px;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 22px;
+  letter-spacing: -0.07em;
   gap: 0;
   font-weight: 800;
 }
@@ -102,7 +112,7 @@ nav {
 .talk,
 .primary {
   border: 1px solid;
-  border-radius: 30px;
+  border-radius: var(--radius);
   padding: 12px 21px;
   gap: 18px;
 }
@@ -113,7 +123,7 @@ nav {
   display: grid;
   grid-template-columns: 43% 57%;
   align-items: center;
-  padding: clamp(46px, 5vw, 86px) 0;
+  padding: clamp(44px, 5vw, 76px) 0;
 }
 small {
   font:
@@ -125,12 +135,13 @@ small {
 .role {
   font-weight: bold;
   font-size: 14px;
-  gap: 14px;
+  gap: 12px;
+  color: var(--accent);
 }
 .role:before {
   content: "";
-  width: 38px;
-  height: 2px;
+  width: 28px;
+  height: 1px;
   background: var(--accent);
 }
 h1,
@@ -142,9 +153,9 @@ p {
 }
 h1 {
   font-size: clamp(72px, 9.1vw, 138px);
-  letter-spacing: -0.086em;
+  letter-spacing: -0.075em;
   line-height: 0.96;
-  margin: 24px 0 29px -0.05em;
+  margin: 20px 0 24px;
   font-weight: 800;
 }
 p {
@@ -163,14 +174,17 @@ p {
   margin: 32px 0;
 }
 .primary {
-  background: var(--ink);
+  background: var(--accent);
   color: white;
   padding: 16px 24px;
   gap: 22px;
   border: 0;
   font-weight: 700;
 }
-.primary:hover,
+.primary:hover {
+  background: var(--accent-strong);
+  color: white;
+}
 .talk:hover {
   background: var(--accent);
   border-color: var(--accent);
@@ -180,7 +194,7 @@ p {
   gap: 21px;
 }
 .social a:hover {
-  transform: translateY(-4px);
+  opacity: 0.66;
 }
 .status {
   gap: 9px;
@@ -200,15 +214,9 @@ p {
 figure {
   position: relative;
 }
-canvas {
-  position: absolute;
-  width: 98%;
-  left: 1%;
-  top: 50%;
-  transform: translateY(-50%);
-}
 .stack {
-  padding: 33px 0;
+  padding: 23px 18px;
+  background: var(--panel);
   border-block: 1px solid var(--line);
   color: var(--muted);
   font-size: clamp(12px, 1.16vw, 17px);
@@ -222,7 +230,7 @@ canvas {
   opacity: 0.7;
 }
 section:not(.hero) {
-  padding: 90px 0;
+  padding: clamp(60px, 8vw, 100px) 0;
   border-bottom: 1px solid var(--line);
 }
 h2 {
@@ -236,7 +244,14 @@ article {
   grid-template-columns: 54% 1fr;
   gap: 6%;
   align-items: center;
-  margin-bottom: 64px;
+  padding: clamp(24px, 4vw, 54px) 0;
+  border-top: 1px solid var(--line);
+}
+article:last-child {
+  padding-bottom: 0;
+}
+article small {
+  color: var(--accent);
 }
 article:nth-of-type(even) {
   grid-template-columns: 1fr 54%;
@@ -255,10 +270,19 @@ em {
   font-weight: 700;
   margin: 20px 0 26px;
 }
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 article a {
-  margin-right: 20px;
-  border-bottom: 1px solid;
-  padding: 6px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  min-height: 44px;
+  padding: 6px 12px;
+}
+article a:hover {
+  border-color: var(--accent);
 }
 .art {
   display: grid;
@@ -274,12 +298,11 @@ article a {
   height: 100%;
   object-fit: cover;
   position: absolute;
-  filter: grayscale(0.85) sepia(0.18);
-  transition: 0.8s;
+  filter: saturate(0.8);
+  transition: transform 340ms ease;
 }
 article:hover img {
   transform: scale(1.04);
-  filter: none;
 }
 .art strong {
   position: relative;
@@ -289,13 +312,13 @@ article:hover img {
   text-shadow: 0 4px 30px #17201e88;
 }
 .art:has(strong) img {
-  filter: grayscale(0.7) sepia(0.2) brightness(0.73);
+  filter: saturate(0.8) brightness(0.72);
 }
 .art .pathly {
   font: italic 16cqw Georgia;
 }
 .art:has(.directory) {
-  background: linear-gradient(125deg, #d9d5ce, #888886);
+  background: #b9a494;
 }
 .directory {
   width: 70%;
@@ -350,6 +373,11 @@ article:hover img {
 .job {
   border-top: 1px solid var(--line);
   padding: 30px 0;
+  column-gap: 2%;
+  grid-template-columns: 20% 30% 1fr;
+}
+.job > small {
+  color: var(--accent);
 }
 .job h3 {
   font-size: 24px;
@@ -362,8 +390,19 @@ article:hover img {
 #about {
   grid-template-columns: 45% 1fr;
 }
+#about h2 {
+  margin-bottom: 24px;
+}
 #about p {
   margin-bottom: 18px;
+}
+#contact {
+  background: var(--ink);
+  color: var(--surface);
+  border-radius: var(--radius);
+  border-bottom: 0;
+  margin-top: clamp(40px, 6vw, 76px);
+  padding: clamp(30px, 6vw, 72px);
 }
 #contact h2 {
   margin-bottom: 20px;
@@ -371,6 +410,9 @@ article:hover img {
 #contact a {
   font-size: clamp(19px, 3vw, 40px);
   letter-spacing: -0.04em;
+}
+#contact a:hover {
+  color: #f3bdab;
 }
 #contact svg {
   width: 1em;
@@ -398,7 +440,7 @@ footer {
 }
 @media (max-width: 760px) {
   header {
-    height: 74px;
+    height: 68px;
   }
   .toggle {
     display: flex;
@@ -444,12 +486,13 @@ footer {
     font-size: 12px;
   }
   figure {
-    margin: 60px auto 0;
+    margin: 28px auto 0;
     max-width: 480px;
   }
   .stack {
     font-size: 11px;
-    gap: 20px 4px;
+    gap: 16px 4px;
+    padding-inline: 6px;
   }
   .stack div {
     flex-direction: column;
@@ -461,7 +504,7 @@ footer {
     margin-bottom: 32px;
   }
   .art {
-    margin-bottom: 24px;
+    margin-bottom: 22px;
   }
   .job h3 {
     margin-top: 12px;
@@ -476,42 +519,12 @@ footer {
     width: 100%;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .intro {
-    animation: enter 0.65s ease-out;
-  }
-  canvas {
-    animation: appear 0.55s ease-out;
-  }
-  @keyframes enter {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-  }
-  @keyframes appear {
-    from {
-      opacity: 0;
-      scale: 0.95;
-    }
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   :root {
     scroll-behavior: auto;
   }
   * {
     transition: none !important;
-  }
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    article,
-    .job {
-      animation: enter linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 28%;
-    }
   }
 }
 @media (max-width: 360px) {
@@ -526,47 +539,45 @@ footer {
     padding: 15px;
   }
 }
+/* The poster and canvas share the same box for a stable handoff. */
 .monogram .stage {
   display: block;
   position: relative;
+  isolation: isolate;
   padding: 0;
   width: 100%;
   height: auto;
-  aspect-ratio: 1.19;
+  aspect-ratio: 1.15;
   transition: none;
-  --stage-light: radial-gradient(
-    ellipse,
-    #e0dacf 0%,
-    #eee8df 30%,
-    transparent 70%
-  );
-  isolation: isolate;
-  overflow: visible;
-  background: var(--stage-light) center/108% 96% no-repeat;
+  touch-action: pan-y;
+  background: radial-gradient(ellipse at 49% 55%, #e6d8c7, transparent 65%);
 }
 .monogram .stage::after {
   content: "";
   position: absolute;
   pointer-events: none;
-  inset: auto 10% 5% 10%;
-  height: 10%;
+  inset: auto 9% 7%;
+  height: 9%;
   z-index: -1;
-  background: radial-gradient(
-    ellipse,
-    #29251f47,
-    #63574724 36%,
-    transparent 70%
-  );
-  filter: blur(8px);
+  background: radial-gradient(ellipse, #38211b50, transparent 68%);
 }
-.monogram .stage,
-.monogram canvas {
-  touch-action: pan-y;
+.monogram canvas,
+.monogram picture img {
+  position: absolute;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
 }
-.monogram:not(.ready) .stage {
-  background:
-    url(/assets/sb.webp) center/98% auto no-repeat,
-    var(--stage-light) center/108% 96% no-repeat;
+.monogram canvas,
+.monogram.ready picture {
+  visibility: hidden;
+}
+.monogram.ready canvas {
+  visibility: visible;
 }
 .monogram .stage:disabled {
   cursor: default;

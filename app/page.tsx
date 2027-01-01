@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- optimized local artwork and SVG icons for static hosting */
 import Nav from "./nav";
 import Figure from "./figure";
 import { projects, jobs } from "./data";
@@ -134,11 +135,13 @@ export default function Page() {
                 <h3>{p.name}</h3>
                 <p>{p.description}</p>
                 <em>{p.stack}</em>
-                {p.links.map(([url, label]) => (
-                  <a key={url} href={url}>
-                    {label} <ArrowUpRight />
-                  </a>
-                ))}
+                <div className="project-links">
+                  {p.links.map(([url, label]) => (
+                    <a key={url} href={url}>
+                      {label} <ArrowUpRight aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
               </div>
             </article>
           ))}
@@ -175,7 +178,7 @@ export default function Page() {
           </div>
         </section>
         <section id="contact">
-          <h2>Let's talk</h2>
+          <h2>Let’s talk</h2>
           <a href="mailto:saad.o.brayhi@gmail.com">
             saad.o.brayhi@gmail.com <ArrowUpRight />
           </a>

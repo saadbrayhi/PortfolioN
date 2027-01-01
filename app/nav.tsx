@@ -45,7 +45,7 @@ export default function Nav() {
         <a href="#about">About</a>
       </nav>
       <a className="talk" href="#contact" onClick={() => setOpen(false)}>
-        Let's talk <ArrowUpRight />
+        Let’s talk <ArrowUpRight />
       </a>
     </header>
   );

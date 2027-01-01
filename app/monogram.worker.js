@@ -7,10 +7,8 @@ const contours = [
   "M 264 137 H 331 C 362 137 360 182 331 182 H 264 Z",
 ];
 
-function makeParticles() {
-  const mask = document.createElement("canvas");
-  mask.width = 410;
-  mask.height = 232;
+function makeParticles(compact) {
+  const mask = new OffscreenCanvas(410, 232);
   const ctx = mask.getContext("2d");
   ctx.fill(new Path2D(contours.join(" ")), "evenodd");
   const pixels = ctx.getImageData(0, 0, mask.width, mask.height).data;
@@ -24,48 +22,47 @@ function makeParticles() {
       kind,
     );
   }
-  for (let y = 1; y < 230; y += 2.7) {
-    for (let x = 1; x < 410; x += 2.7) {
-      if (pixels[(Math.floor(y) * mask.width + Math.floor(x)) * 4 + 3] > 128)
-        letter(x, y, 0, 0);
+  const inside = (x, y) =>
+    x >= 0 &&
+    x < mask.width &&
+    y >= 0 &&
+    y < mask.height &&
+    pixels[(y * mask.width + x) * 4 + 3] > 128;
+  const step = compact ? 3 : 2;
+  const layers = compact ? 4 : 7;
+  for (let y = 1; y < 230; y += step) {
+    for (let x = 1; x < 409; x += step) {
+      if (!inside(x, y)) continue;
+      const border =
+        !inside(x - step, y) ||
+        !inside(x + step, y) ||
+        !inside(x, y - step) ||
+        !inside(x, y + step);
+      letter(x, y, 0, border ? 1 : 0);
+      if (border) {
+        for (let layer = 1; layer <= layers; layer++)
+          letter(x, y, layer / layers, 2);
+      }
     }
   }
-  const edge = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  for (const contour of contours) {
-    edge.setAttribute("d", contour);
-    const length = edge.getTotalLength();
-    for (let i = 0; i < length; i += 2.5) {
-      const { x, y } = edge.getPointAtLength(i);
-      letter(x, y, 0, 1);
-      for (let layer = 1; layer <= 9; layer++) letter(x, y, layer / 9, 2);
-    }
-  }
-  // A loose halo of dust beyond the letterforms.
-  for (let i = 0; i < 1450; i++) {
-    const angle = i * 2.39996,
-      radius = Math.sqrt((i + 0.5) / 1450);
+  const dustCount = compact ? 500 : 950;
+  for (let i = 0; i < dustCount; i++) {
+    const angle = i * 2.39996;
+    const radius = Math.sqrt((i + 0.5) / dustCount);
     points.push(radius * Math.cos(angle), radius * Math.sin(angle), radius, 3);
   }
   return new Float32Array(points);
 }
 
-export function mountMonogram(art) {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 960;
-  const stage = art.querySelector(".stage");
-  stage.prepend(canvas);
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+function startMonogram(canvas, accentRgb, compact, initialSize) {
   const gl = canvas.getContext("webgl2", { antialias: false, depth: true });
-  const accent = getComputedStyle(art).getPropertyValue("--accent").trim();
-  // --accent is a six-digit hex color shared with the page controls.
-  const accentRgb = [1, 3, 5].map(
-    (offset) => Number.parseInt(accent.slice(offset, offset + 2), 16) / 255,
-  );
-
+  if (!gl) throw new Error("WebGL 2 unavailable");
+  const contextLost = () => postMessage({ type: "unavailable" });
+  canvas.addEventListener("webglcontextlost", contextLost);
   const palette = `
   uniform vec3 accentColor;
-  const vec3 slate = vec3(.38,.39,.41);
-  const vec3 silver = vec3(.95,.94,.91);
+  const vec3 graphite = vec3(.20,.19,.18);
+  const vec3 silver = vec3(.93,.91,.87);
 `;
   // One path drives the fabric and the particles departing from its surface.
   const ribbonPath = `
@@ -167,7 +164,7 @@ export function mountMonogram(art) {
     float gleam=pow(.5+.5*cos(phase),7.);
     float shine=pow(.5+.5*cos(10.*v+3.*sin(2.*t+v-time*.8)),4.);
     float tint=smoothstep(-.79,.74,pos.x+.17*sin(phase)+.22*v);
-    vec3 ink=mix(slate,accentColor,tint)*.52;
+    vec3 ink=mix(graphite,accentColor*.72,tint*.35);
     float u=v*mix(22.,11.,formation)+.22*sin(t*4.+v*6.-time);
     float aa=max(fwidth(u),.001);
     float line=1.-smoothstep(.01,.02+aa*.65,abs(fract(u+.5)-.5));
@@ -175,19 +172,21 @@ export function mountMonogram(art) {
     float edge=exp(-40.*abs(w-1.));
     float fall=1.-smoothstep(1.,1.5,w);
     float outer=smoothstep(1.,1.045,w);
-    float spec=.26*gleam+.15*shine+.65*edge+.42*rim;
+    vec3 lightDirection=normalize(vec3(-.5,.75,.68));
+    float diffuse=abs(dot(normal,lightDirection));
+    float spec=.42*pow(diffuse,5.)+.24*gleam+.14*shine+.5*edge+.26*rim;
     spec+=.36*pointer.z*exp(-13.*dot(pos.xy-pointer.xy,pos.xy-pointer.xy));
     vec3 tone=mix(ink,silver,min(.93,spec*1.16));
     float depth=smoothstep(-.58,.4,pos.z);
     float fiber=.74+.26*sin(v*61.+.9*sin(phase));
-    float alpha=(.65+.2*line*fiber+.15*edge)*fall*(1.-outer)*(.64+.36*depth);
+    float alpha=(.79+.13*line*fiber+.08*edge)*fall*(1.-outer)*(.64+.36*depth);
     color=vec4(tone*alpha,alpha);
   }`,
     );
     const points = [],
       indices = [],
-      rows = 320,
-      cols = 36;
+      rows = compact ? 144 : 216,
+      cols = compact ? 18 : 24;
     for (let i = 0; i <= rows; i++) {
       for (let j = 0; j <= cols; j++) {
         points.push(i / rows, (3 * j) / cols - 1.5);
@@ -260,9 +259,9 @@ export function mountMonogram(art) {
    float push=(1.-smoothstep(.0,.24,dist))*pointer.z*settle;
    p+=turn((seed.y-.5)*1.9)*delta/max(.001,dist)*push*(.07+.17*seed.z);
    float tint=smoothstep(-.8,.85,p.x-p.y*.6);
-   vec3 tintColor=mix(accentColor*.26,slate*.76,tint*.55);
+   vec3 tintColor=mix(graphite*.66,accentColor*.52,tint*.44);
    tintColor=mix(tintColor,silver,.28*sparkle);
-   if(kind==2.)tintColor=accentColor*.42;
+   if(kind==2.)tintColor=mix(graphite,accentColor,.25)*.75;
    if(kind==1.)tintColor=mix(tintColor,silver,.43);
    particleColor=tintColor;
    opacity=min(.96,intensity*(1.+.55*push));
@@ -283,7 +282,7 @@ export function mountMonogram(art) {
  }`,
     );
 
-    const particles = makeParticles();
+    const particles = makeParticles(compact);
     upload(particles, 4);
     const size = gl.getUniformLocation(dust.program, "size");
     gl.enable(gl.BLEND);
@@ -293,13 +292,15 @@ export function mountMonogram(art) {
       ty = 0,
       strength = 0,
       hover = false;
-    let seconds = motion.matches ? 4 : 0,
+    let seconds = 4,
       scroll = 0,
-      last = 0,
-      frame,
-      visible = false;
-
-    let replay = 0;
+      targetScroll = 0,
+      last = 0;
+    let frame = 0,
+      playing = false,
+      visible = false,
+      ready = false;
+    let replay = 4;
     function bind(pass, formation) {
       gl.useProgram(pass.program);
       gl.bindVertexArray(pass.vao);
@@ -312,12 +313,11 @@ export function mountMonogram(art) {
       return t * t * (3 - 2 * t);
     }
     function draw() {
-      const intro = smooth((seconds - 0.86) / 1.74);
       const elapsed = seconds - replay;
       const cycle = replay
         ? smooth(elapsed / 1.15) * (1 - smooth((elapsed - 2) / 1.65))
         : 0;
-      const formation = motion.matches ? 1 : intro * (1 - cycle) * (1 - scroll);
+      const formation = (1 - cycle) * (1 - scroll);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       bind(silk, formation);
       gl.enable(gl.DEPTH_TEST);
@@ -328,8 +328,9 @@ export function mountMonogram(art) {
       gl.uniform1f(size, canvas.width);
       gl.drawArrays(gl.POINTS, 0, particles.length / 4);
     }
+    const interval = compact ? 1000 / 30 : 1000 / 60;
     function tick(now) {
-      if (now - last >= 1000 / 45) {
+      if (now - last >= interval - 1.5) {
         const dt = Math.min((now - last) / 1000, 0.1);
         last = now;
         seconds += dt;
@@ -337,104 +338,92 @@ export function mountMonogram(art) {
         x += (tx - x) * ease;
         y += (ty - y) * ease;
         strength += (Number(hover) - strength) * ease;
-        // Use the artwork's own position: on phones it follows the introduction.
-        const box = canvas.getBoundingClientRect();
-        const target = Math.min(
-          1,
-          Math.max(0, (70 - box.top) / (box.width * 0.32)),
-        );
-        scroll += (target - scroll) * ease;
+        scroll += (targetScroll - scroll) * ease;
         draw();
       }
       frame = requestAnimationFrame(tick);
     }
     function sync() {
       cancelAnimationFrame(frame);
-      if (gl.isContextLost()) return;
-      stage.disabled = motion.matches;
-      if (motion.matches) {
-        seconds = 4;
-        replay = 0;
-        strength = scroll = 0;
-      }
-      draw();
-      last = performance.now();
-      if (visible && !motion.matches && !document.hidden)
+      if (ready && playing && visible && !gl.isContextLost()) {
+        last = performance.now();
         frame = requestAnimationFrame(tick);
-    }
-    const resize = new ResizeObserver(() => {
-      if (gl.isContextLost()) return;
-      canvas.width = canvas.height = Math.min(
-        1024,
-        Math.round(canvas.clientWidth * Math.max(1.6, devicePixelRatio)),
-      );
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      draw();
-      art.classList.add("ready");
-    });
-    resize.observe(canvas);
-    const visibility = new IntersectionObserver(
-      ([entry]) => {
-        visible =
-          entry.isIntersecting &&
-          (seconds > 0 || entry.intersectionRatio >= 0.4);
-        sync();
-      },
-      { threshold: [0, 0.4] },
-    );
-    visibility.observe(art);
-    document.addEventListener("visibilitychange", sync);
-    motion.addEventListener("change", sync);
-    function track(event) {
-      const box = canvas.getBoundingClientRect();
-      tx = ((event.clientX - box.left) * 2) / box.width - 1;
-      ty = 1 - ((event.clientY - box.top) * 2) / box.height;
-      if (!hover) {
-        x = tx;
-        y = ty;
       }
-      hover = true;
     }
-    canvas.addEventListener("pointermove", track);
-    canvas.addEventListener("pointerdown", track);
-    for (const name of ["pointerleave", "pointercancel", "pointerup"]) {
-      canvas.addEventListener(name, (event) => {
-        if (name !== "pointerup" || event.pointerType !== "mouse")
-          hover = false;
-      });
+    function resize(size) {
+      if (canvas.width !== size || canvas.height !== size) {
+        canvas.width = canvas.height = size;
+      }
+      gl.viewport(0, 0, size, size);
+      draw();
     }
-    function restart() {
-      if (motion.matches) return;
-      if (seconds < 2.6 || (replay && seconds - replay < 3.65)) {
-        seconds = replay = 0;
+
+    resize(initialSize);
+    // The poster stays visible until the initial frame has finished on the GPU.
+    const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    if (!fence) throw new Error("Unable to confirm the first WebGL frame");
+    gl.flush();
+    function reveal() {
+      if (gl.isContextLost()) return;
+      const result = gl.clientWaitSync(fence, 0, 0);
+      if (result === gl.TIMEOUT_EXPIRED) {
+        frame = requestAnimationFrame(reveal);
         return;
       }
-      replay = seconds;
+      gl.deleteSync(fence);
+      if (result === gl.WAIT_FAILED) {
+        postMessage({ type: "unavailable" });
+        return;
+      }
+      ready = true;
+      postMessage({ type: "ready" });
+      sync();
     }
-    stage.addEventListener("click", restart);
-    canvas.addEventListener("webglcontextlost", () => {
-      if (!canvas.isConnected) return;
-      cancelAnimationFrame(frame);
-      stage.disabled = true;
-      art.classList.remove("ready");
-    });
-    return () => {
-      cancelAnimationFrame(frame);
-      resize.disconnect();
-      visibility.disconnect();
-      document.removeEventListener("visibilitychange", sync);
-      motion.removeEventListener("change", sync);
-      canvas.removeEventListener("pointermove", track);
-      canvas.removeEventListener("pointerdown", track);
-      stage.removeEventListener("click", restart);
-      stage.disabled = true;
-      art.classList.remove("ready");
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+    frame = requestAnimationFrame(reveal);
+
+    return (message) => {
+      switch (message.type) {
+        case "visibility":
+          visible = message.visible;
+          if (ready) sync();
+          break;
+        case "play":
+          playing = true;
+          if (ready) sync();
+          break;
+        case "resize":
+          resize(message.size);
+          break;
+        case "scroll":
+          targetScroll = message.amount;
+          break;
+        case "pointer":
+          tx = message.x;
+          ty = message.y;
+          hover = true;
+          break;
+        case "leave":
+          hover = false;
+          break;
+        case "replay":
+          replay = seconds;
+          break;
+      }
     };
   }
-  const dispose = gl && startArtwork();
-  return () => {
-    dispose?.();
-    canvas.remove();
-  };
+  return startArtwork();
 }
+
+let update;
+self.onmessage = ({ data }) => {
+  if (data.type === "init") {
+    try {
+      update = startMonogram(data.canvas, data.accent, data.compact, data.size);
+    } catch (error) {
+      console.warn("SB animation unavailable", error);
+      postMessage({ type: "unavailable" });
+    }
+  } else {
+    update?.(data);
+  }
+};
