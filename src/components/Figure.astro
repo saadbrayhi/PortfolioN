@@ -1,94 +1,164 @@
 ---
 import RotateCw from "@lucide/astro/icons/rotate-cw";
-const plates = [7, 6, 5, 4, 3, 2, 1, 0];
 ---
 
-<button
-  type="button"
-  class="stage"
-  disabled
-  aria-label="Replay the SB animation"
->
-  <svg viewBox="0 0 640 540" class="orbit" fill="none" aria-hidden="true">
-    <g stroke="currentColor" stroke-width=".8">
-      <ellipse
-        cx="320"
-        cy="270"
-        rx="346"
-        ry="151"
-        transform="rotate(-28 320 270)"></ellipse>
-      <ellipse
-        cx="320"
-        cy="270"
-        rx="310"
-        ry="217"
-        transform="rotate(-44 320 270)"
-        stroke-dasharray="2 5"></ellipse>
-      <path
-        d="M60 115h14m-7-7v14m491 289h14m-7-7v14M306 20h10m-5-5v10M111 493h10m-5-5v10"
-      ></path>
-    </g>
-    <g fill="var(--blue)">
-      <circle cx="67" cy="272" r="4"></circle>
-      <circle cx="615" cy="91" r="5"></circle>
-      <circle cx="434" cy="396" r="3"></circle>
-    </g>
-  </svg>
-  <span class="sculpture">
-    {plates.map((i) => <span class="plate" style={{ "--i": i }} />)}
-    <span class="plate face" style={{ "--i": 0 }}>
-      <picture>
-        <source media="(max-width: 720px)" srcset="/assets/cap-small.webp" />
-        <img
-          src="/assets/cap.webp"
-          crossorigin="anonymous"
-          width="1080"
-          height="840"
-          alt=""
-          fetchpriority="high"
-        />
-      </picture>
-      <span class="shine"></span>
-    </span>
-  </span>
-  <span class="replay">
-    <RotateCw size={15} />
-    Replay
-  </span>
-</button><script>
-  const stage = document.querySelector<HTMLButtonElement>(".stage")!;
-  const motion = matchMedia("(prefers-reduced-motion: reduce), (update: slow)");
-  let visible = true;
-  function sync() {
-    stage.disabled = motion.matches;
-    stage.classList.toggle("paused", document.hidden || !visible);
-  }
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    sync();
-  }).observe(stage);
-  document.addEventListener("visibilitychange", sync);
-  motion.addEventListener("change", sync);
-  sync();
-  stage.addEventListener("click", () => {
-    for (const animation of stage.getAnimations({ subtree: true })) {
-      if (animation instanceof CSSAnimation) animation.currentTime = 0;
+<figure class="monogram">
+  <button
+    type="button"
+    class="stage"
+    aria-label="Replay the SB animation"
+    disabled
+  >
+    <picture>
+      <source media="(max-width: 760px)" srcset="/assets/sb-small.webp" />
+      <img
+        src="/assets/sb.webp"
+        alt="Silver SB monogram with a crimson ribbon"
+        width="800"
+        height="800"
+        fetchpriority="high"
+      />
+    </picture>
+    <span class="replay"><RotateCw size={15} /> Replay</span>
+  </button>
+</figure>
+<script>
+  import MonogramWorker from "../artwork/monogram.worker.js?worker";
+  function mount(art: HTMLElement) {
+    const stage = art.querySelector<HTMLButtonElement>(".stage")!;
+    if (!HTMLCanvasElement.prototype.transferControlToOffscreen) return;
+
+    const motion = matchMedia(
+      "(prefers-reduced-motion: reduce), (update: slow)",
+    );
+    const compact = matchMedia("(max-width: 760px), (pointer: coarse)").matches;
+    const width = () =>
+      Math.min(
+        compact ? 560 : 800,
+        Math.round(stage.clientWidth * Math.min(devicePixelRatio, 1.5)),
+      );
+    let worker: Worker | undefined;
+    let canvas: HTMLCanvasElement | undefined;
+    let visible = false;
+    let failed = false;
+    let lastSize = 0;
+    let scrollFrame = 0;
+
+    function stop() {
+      worker?.terminate();
+      worker = undefined;
+      canvas?.remove();
+      canvas = undefined;
+      art.classList.remove("ready");
+      stage.disabled = true;
     }
-  });
-  stage.addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse" || stage.disabled) return;
-    const box = stage.getBoundingClientRect();
-    stage.style.setProperty(
-      "--x",
-      String((e.clientX - box.left) / box.width - 0.5),
+
+    function updateScroll() {
+      const box = stage.getBoundingClientRect();
+      const amount = Math.max(
+        0,
+        Math.min(1, (70 - box.top) / (box.width * 0.32)),
+      );
+      worker?.postMessage({ type: "scroll", amount });
+    }
+
+    function syncVisibility() {
+      const playing = visible && !document.hidden && !motion.matches;
+      if (playing && !worker && !failed) {
+        try {
+          canvas = document.createElement("canvas");
+          canvas.setAttribute("aria-hidden", "true");
+          stage.prepend(canvas);
+          const offscreen = canvas.transferControlToOffscreen();
+          worker = new MonogramWorker();
+          const accent = getComputedStyle(art)
+            .getPropertyValue("--accent")
+            .trim();
+          worker.onmessage = ({ data }) => {
+            if (data.type === "ready") {
+              art.classList.add("ready");
+              stage.disabled = false;
+              worker?.postMessage({ type: "play" });
+            } else if (data.type === "unavailable") {
+              failed = true;
+              stop();
+            }
+          };
+          worker.onerror = () => {
+            failed = true;
+            stop();
+          };
+          lastSize = width();
+          worker.postMessage(
+            {
+              type: "init",
+              canvas: offscreen,
+              compact,
+              size: lastSize,
+              accent: [1, 3, 5].map(
+                (i) => parseInt(accent.slice(i, i + 2), 16) / 255,
+              ),
+            },
+            [offscreen],
+          );
+          updateScroll();
+        } catch {
+          failed = true;
+          stop();
+        }
+      }
+      worker?.postMessage({ type: "visibility", visible: playing });
+    }
+
+    function onMotionChange() {
+      if (motion.matches) stop();
+      else syncVisibility();
+    }
+
+    function onScroll() {
+      if (!visible || !worker || scrollFrame) return;
+      scrollFrame = requestAnimationFrame(() => {
+        scrollFrame = 0;
+        updateScroll();
+      });
+    }
+
+    function pointer(event: PointerEvent) {
+      if (!worker || event.pointerType === "touch") return;
+      const box = stage.getBoundingClientRect();
+      worker.postMessage({
+        type: "pointer",
+        x: (2 * (event.clientX - box.left)) / box.width - 1,
+        y: (2 * (box.top + box.height / 2 - event.clientY)) / box.width,
+      });
+    }
+
+    const leave = () => worker?.postMessage({ type: "leave" });
+    const replay = () => worker?.postMessage({ type: "replay" });
+    const intersection = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting && entry.intersectionRatio >= 0.15;
+        syncVisibility();
+      },
+      { threshold: [0, 0.15] },
     );
-    stage.style.setProperty(
-      "--y",
-      String((e.clientY - box.top) / box.height - 0.5),
-    );
-  });
-  stage.addEventListener("pointerleave", () => {
-    stage.style.removeProperty("--x");
-    stage.style.removeProperty("--y");
-  });
+    const resize = new ResizeObserver(() => {
+      const size = width();
+      if (worker && size > 0 && size !== lastSize) {
+        lastSize = size;
+        worker.postMessage({ type: "resize", size });
+        updateScroll();
+      }
+    });
+    intersection.observe(stage);
+    resize.observe(stage);
+    stage.addEventListener("click", replay);
+    stage.addEventListener("pointermove", pointer);
+    stage.addEventListener("pointerleave", leave);
+    document.addEventListener("visibilitychange", syncVisibility);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    motion.addEventListener("change", onMotionChange);
+  }
+  const art = document.querySelector<HTMLElement>(".monogram");
+  if (art) mount(art);
 </script>

@@ -14,7 +14,7 @@ Keep the existing Cloudflare Pages project and GitHub connection. Use the reposi
 
 ## Artwork and content
 
-The SB sculpture uses a polished face and eight stacked cobalt plates. The narrow layout uses four double plates. Each plate follows a staggered path, with a separate masked reflection. The sequence ends after 3.25 seconds. Pointer input changes the perspective. Click or use Enter or Space to replay. The layers are visible without JavaScript or WebGL. The page pauses motion out of view and honors reduced motion.
+The original crimson ribbon and silver SB monogram render in a WebGL 2 worker. The homepage shows the original responsive poster until the first GPU frame is ready. Reduced-motion and unsupported devices keep the poster. The animation pauses when hidden or offscreen, and supports pointer interaction, scrolling and keyboard replay. The ribbon uses indexed triangle strips with one strip per row.
 
 The downloadable CV is the supplied PDF and includes personal contact details. Project screenshots come from local builds of [EarthPulse](https://github.com/saadbrayhi/Earth-Pulse) and [Pathly](https://github.com/saadbrayhi/Pathly). EarthPulse’s technical details come from the study documentation and analysis report. The Pathly request flow follows the public route, service and repository implementation. Backgrounds use Pathly destination photography and EarthPulse NASA GIBS imagery (February 15, 2026).
 

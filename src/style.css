@@ -8,11 +8,15 @@
   box-sizing: border-box;
 }
 :root {
-  --ink: #10131c;
-  --blue: #214cf6;
-  --text: #464e61;
-  --rule: #d9dfe9;
-  --paper: #f9faff;
+  --ink: #fafafa;
+  --accent: #ff575e;
+  --red: #d6122a;
+  --red-hover: #ab0b20;
+  --panel: #151517;
+  color-scheme: dark;
+  --text: #bbbbc2;
+  --rule: #38383e;
+  --paper: #09090b;
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   scroll-behavior: smooth;
   scroll-padding-top: 12px;
@@ -36,8 +40,8 @@ body {
   background: var(--paper);
 }
 ::selection {
-  background: #bbd0ff;
-  color: #09102a;
+  background: var(--red);
+  color: white;
 }
 a,
 button {
@@ -62,10 +66,10 @@ a {
     border-color 0.2s;
 }
 a:hover {
-  color: var(--blue);
+  color: var(--accent);
 }
 :focus-visible {
-  outline: 3px solid var(--blue);
+  outline: 3px solid var(--accent);
   outline-offset: 5px;
 }
 img {
@@ -86,7 +90,7 @@ a:hover svg {
 .skip {
   position: absolute;
   z-index: 9;
-  background: white;
+  background: var(--panel);
   padding: 12px;
   transform: translateY(-140%);
 }
@@ -99,14 +103,6 @@ a:hover svg {
 }
 .mast {
   overflow: clip;
-  background:
-    radial-gradient(
-      ellipse min(53vw, 800px) min(44vw, 660px) at 77% min(29vw, 440px),
-      #c4d6ff 0%,
-      #e5edff 47%,
-      transparent 85%
-    ),
-    linear-gradient(#f5f7fc, #fff 1150px);
 }
 header,
 nav,
@@ -130,14 +126,25 @@ header {
   z-index: 2;
   height: 92px;
   justify-content: space-between;
-  border-bottom: 1px solid #1c325324;
+  border-bottom: 1px solid var(--rule);
   font-size: 15px;
   font-weight: 700;
 }
 .brand {
-  background: url(/assets/mark.svg) center/contain no-repeat;
-  width: 66px;
-  height: 46px;
+  display: grid;
+  place-items: center;
+  width: 47px;
+  height: 47px;
+  border-radius: 5px;
+  background: var(--red);
+  color: white;
+  font-size: 22px;
+  letter-spacing: -0.07em;
+  font-weight: 800;
+}
+.brand:hover {
+  background: var(--red-hover);
+  color: white;
 }
 nav {
   gap: clamp(30px, 3.6vw, 58px);
@@ -156,8 +163,8 @@ nav a {
   padding: 0 26px;
   height: 54px;
   gap: 18px;
-  border-radius: 40px;
-  background: var(--ink);
+  border-radius: 5px;
+  background: var(--red-hover);
   color: white;
   font-size: 15px;
   font-weight: 750;
@@ -169,20 +176,22 @@ nav a {
   height: 19px;
 }
 .talk {
+  background: transparent;
+  border: 1px solid #737378;
   height: 45px;
   padding: 0 21px;
   gap: 14px;
 }
 .pill:hover {
-  background: var(--blue);
+  background: var(--red-hover);
   color: white;
 }
 .primary {
-  background: var(--blue);
+  background: var(--red);
 }
 .primary:hover,
 .resume:hover {
-  background: var(--ink);
+  background: var(--red-hover);
   color: white;
 }
 .primary:hover svg,
@@ -191,7 +200,7 @@ nav a {
 }
 .resume {
   background: transparent;
-  border: 1px solid #939bad;
+  border: 1px solid #737378;
   color: var(--ink);
 }
 .hero {
@@ -210,7 +219,7 @@ nav a {
   font: 600 13px/1.5 var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.095em;
-  color: var(--blue);
+  color: var(--accent);
 }
 .label {
   gap: 13px;
@@ -237,7 +246,7 @@ h1 {
 }
 h1 span,
 h2 span {
-  color: var(--blue);
+  color: var(--accent);
 }
 p,
 dd {
@@ -284,147 +293,80 @@ dd {
 }
 .meta > span {
   gap: 8px;
-  border-left: 1px solid #bcc3d1;
+  border-left: 1px solid var(--rule);
   padding-left: 22px;
   color: var(--text);
 }
-/* The orbit and grid sit behind the eight independently moving stampings. */
-.stage {
-  position: relative;
+
+.monogram .stage {
   display: block;
+  position: relative;
   isolation: isolate;
-  width: 104%;
-  margin-left: 1%;
-  aspect-ratio: 640/540;
-  color: #607fce;
-  perspective: 1100px;
-  touch-action: pan-y pinch-zoom;
-}
-.stage:before,
-.stage:after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  z-index: -1;
-}
-.stage:before {
-  inset: -23% -30%;
-  background-image:
-    linear-gradient(#315baf15 1px, transparent 1px),
-    linear-gradient(90deg, #315baf15 1px, transparent 1px);
-  background-size: 7.4% 8.8%;
-  mask-image: radial-gradient(ellipse, #000 15%, transparent 67%);
-}
-.stage:after {
-  bottom: 3%;
-  left: 15%;
-  width: 71%;
-  height: 11%;
-  background: radial-gradient(closest-side, #244bae3b, transparent);
-  transform: rotate(-6deg);
-}
-.orbit {
+  padding: 0;
   width: 100%;
-  position: absolute;
-  inset: 0;
-  color: #839dd6;
+  height: auto;
+  aspect-ratio: 1.15;
+  transition: none;
+  touch-action: pan-y;
+  background: radial-gradient(ellipse at 49% 55%, #2f1015, transparent 65%);
 }
-.sculpture {
-  position: absolute;
-  inset: 3% 2% auto 2%;
-  aspect-ratio: 9/7;
-  transform: rotateX(calc(var(--y, 0) * -19deg))
-    rotateY(calc(var(--x, 0) * 21deg));
-  transform-style: preserve-3d;
-  transition: transform 0.45s ease-out;
-  pointer-events: none;
-}
-.plate {
-  position: absolute;
-  inset: 0;
-  translate: calc(var(--i) * 0.8333%) calc(var(--i) * 1.6667%);
-  transform: translateZ(calc(var(--i) * -2px));
-}
-.plate:not(.face) {
-  background: url(/assets/plate.webp) center/contain no-repeat;
-}
-.shine {
-  position: absolute;
-  inset: 0;
-  mask: url(/assets/cap.webp) center/contain no-repeat;
-}
-.shine:after {
+.monogram .stage::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    113deg,
-    transparent 30%,
-    #ffffffdf 48%,
-    transparent 65%
-  );
-  opacity: 0;
+  pointer-events: none;
+  inset: auto 9% 7%;
+  height: 9%;
+  z-index: -1;
+  background: radial-gradient(ellipse, #97001e54, transparent 68%);
 }
+.monogram canvas,
+.monogram picture img {
+  position: absolute;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.monogram canvas,
+.monogram.ready picture {
+  visibility: hidden;
+}
+.monogram.ready canvas {
+  visibility: visible;
+}
+.monogram .stage:disabled {
+  cursor: default;
+}
+
+/* Start on the compositor before hydration. The same transform carries
+   the poster and live canvas through the first WebGL frame. */
+@media (prefers-reduced-motion: no-preference) and (update: fast) {
+  .monogram .stage {
+    animation: sb-arrive 1.8s cubic-bezier(0.2, 0.55, 0.32, 1);
+  }
+  @keyframes sb-arrive {
+    from {
+      transform: translateY(3%) scale(0.91) rotate(-5deg);
+    }
+    to {
+      transform: translateY(0) scale(1) rotate(0deg);
+    }
+  }
+}
+
 .replay {
   position: absolute;
   bottom: 1%;
-  right: 4%;
-  height: 40px;
+  right: 3%;
   gap: 8px;
   font-size: 11px;
-  color: #414e6b;
+  color: var(--text);
 }
-.stage:hover .replay {
-  color: var(--blue);
-}
-.stage:hover .replay svg {
-  transform: rotate(50deg);
-  transition: 0.3s;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .plate {
-    animation: assemble 2.8s cubic-bezier(0.42, 0, 0.24, 1)
-      calc((7 - var(--i)) * 55ms) both;
-  }
-  .shine:after {
-    animation: polish 2.8s ease-in-out 0.45s both;
-  }
-  .paused .plate,
-  .paused .shine:after {
-    animation-play-state: paused;
-  }
-  @keyframes assemble {
-    0%,
-    100% {
-      transform: translateZ(calc(var(--i) * -2px));
-    }
-    36% {
-      transform: translate3d(
-          calc((var(--i) - 4) * 1.25%),
-          calc((var(--i) - 4) * 2.8%),
-          calc((4 - var(--i)) * 6px)
-        )
-        rotate(calc((var(--i) - 4) * 2.2deg));
-    }
-    72% {
-      transform: translate3d(0, -2%, 0) rotate(3deg);
-    }
-  }
-  @keyframes polish {
-    0%,
-    30% {
-      opacity: 0;
-      transform: translateX(-100%);
-    }
-    50% {
-      opacity: 0.88;
-    }
-    83%,
-    100% {
-      opacity: 0;
-      transform: translateX(100%);
-    }
-  }
+.monogram {
+  min-width: 0;
 }
 /* Projects and experience */
 .block {
@@ -452,7 +394,7 @@ h3 {
   display: block;
 }
 .preview {
-  border-radius: 18px;
+  border-radius: 5px;
   overflow: hidden;
   display: grid;
   place-items: center;
@@ -503,7 +445,7 @@ h3 {
 }
 .read svg,
 .links svg {
-  color: var(--blue);
+  color: var(--accent);
 }
 .studies p {
   max-width: 50ch;
@@ -532,7 +474,7 @@ h3 {
 }
 .links a {
   min-height: 36px;
-  border-bottom: 1px solid #b7c3e2;
+  border-bottom: 1px solid #737378;
 }
 .job {
   grid-template-columns: 20% 29% 43%;
@@ -571,13 +513,17 @@ dt {
   font-weight: 800;
 }
 footer {
-  background: #101625;
+  background: var(--red);
   color: white;
   padding: 80px 0 32px;
 }
 footer .label,
 footer a:hover {
-  color: #a9c3ff;
+  color: white;
+}
+footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 footer :focus-visible {
   outline-color: white;
@@ -649,10 +595,10 @@ footer h2 {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #e7edff;
+  background: var(--panel);
   padding: 30px 4%;
   gap: 10px;
-  border-radius: 12px;
+  border-radius: 5px;
   font-size: clamp(15px, 1.6vw, 20px);
 }
 .flow li {
@@ -662,7 +608,7 @@ footer h2 {
   display: none;
 }
 .flow svg {
-  color: var(--blue);
+  color: var(--accent);
 }
 .case figure img {
   border: 1px solid var(--rule);
@@ -728,11 +674,6 @@ figcaption {
   }
 }
 @media (max-width: 850px) {
-  .mast {
-    background:
-      radial-gradient(ellipse 56vw 42vw at 77% 340px, #cfddff, transparent),
-      linear-gradient(#f5f7fc, #fff 1150px);
-  }
   .meta {
     flex-wrap: wrap;
     gap: 6px 16px;
@@ -772,7 +713,8 @@ figcaption {
     gap: 18px;
   }
   .brand {
-    width: 53px;
+    width: 43px;
+    height: 43px;
     margin-right: auto;
   }
   .talk {
@@ -790,10 +732,10 @@ figcaption {
     display: none;
     top: 100%;
     width: 100%;
-    background: white;
+    background: var(--panel);
     padding: 15px 24px;
-    box-shadow: 0 12px 36px #0c1b4317;
-    border-radius: 12px;
+    box-shadow: 0 12px 36px #0006;
+    border-radius: 5px;
   }
   nav.open {
     display: grid;
@@ -825,15 +767,7 @@ figcaption {
     font-size: 17px;
     max-width: 27em;
   }
-  .mast {
-    background:
-      radial-gradient(
-        ellipse 70vw 55vw at 54% min(175vw, 760px),
-        #c7d8ff,
-        transparent
-      ),
-      linear-gradient(#f5f7fc, #fff 1100px);
-  }
+
   .actions {
     margin: 24px 0 14px;
     gap: 10px;
@@ -848,7 +782,7 @@ figcaption {
     font-size: 12px;
   }
   .meta > span {
-    border-left: 1px solid #bcc3d1;
+    border-left: 1px solid var(--rule);
     padding-left: 14px;
   }
   .social a {
@@ -867,15 +801,6 @@ figcaption {
     bottom: -4%;
     right: 0;
     font-size: 10px;
-  }
-  .plate:nth-child(odd):not(.face) {
-    display: none;
-  }
-  .plate:not(.face) {
-    background-image: url(/assets/pair.webp);
-  }
-  .shine {
-    mask-image: url(/assets/cap-small.webp);
   }
   .block,
   #projects {
@@ -898,7 +823,7 @@ figcaption {
     margin: 20px 0 12px;
   }
   .preview {
-    border-radius: 12px;
+    border-radius: 5px;
   }
   .other,
   .job {
@@ -1000,13 +925,10 @@ figcaption {
   *:after {
     transition: none !important;
   }
-  .replay,
-  .shine:after {
+  .replay {
     display: none;
   }
-  .sculpture {
-    transform: none;
-  }
+
   .stage {
     cursor: default;
   }
@@ -1015,20 +937,6 @@ figcaption {
 .toggle[aria-expanded="true"] svg:first-child,
 .stage:disabled .replay {
   display: none;
-}
-@media (update: slow) {
-  .plate,
-  .shine:after {
-    animation: none;
-  }
-}
-@media (max-width: 720px) {
-  .stage {
-    perspective: none;
-  }
-  .sculpture {
-    transform-style: flat;
-  }
 }
 @media (max-width: 720px) and (scripting: none) {
   .toggle {
