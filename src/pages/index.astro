@@ -1,0 +1,151 @@
+---
+import Layout from "../Layout.astro";
+import ArrowDown from "@lucide/astro/icons/arrow-down";
+import Earth from "@lucide/astro/icons/earth";
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
+import { projects, studies, jobs, profiles } from "../data";
+import Socials from "../components/Socials.astro";
+import Links from "../components/Links.astro";
+import Resume from "../components/Resume.astro";
+import Figure from "../components/Figure.astro";
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Saad Al Brayhi",
+  jobTitle: "Software Engineer",
+  url: "https://saadbrayhi.me/",
+  sameAs: profiles.map(([, url]) => url),
+  alumniOf: { "@type": "CollegeOrUniversity", name: "Lebanese University" },
+  homeLocation: { "@type": "Place", name: "Tripoli, Lebanon" },
+};
+---
+
+<Layout>
+  <script type="application/ld+json" set:html={JSON.stringify(person)} />
+  <main id="main" class="wrap">
+    <section class="hero" aria-label="Introduction">
+      <div class="intro">
+        <div class="label">Full-stack software engineer</div>
+        <h1>
+          Saad Al
+          <br />
+          Brayhi<span>.</span>
+        </h1>
+        <p>
+          I build web and mobile apps, from real‑time booking systems to
+          enterprise sales software.
+        </p>
+        <div class="actions">
+          <a class="pill primary" href="#projects">
+            View projects <ArrowDown />
+          </a>
+          <Resume />
+        </div>
+        <div class="meta">
+          <Socials />
+          <span>
+            <Earth /> Tripoli, Lebanon
+          </span>
+        </div>
+      </div>
+      <Figure />
+    </section>
+    <section id="projects" class="block">
+      <h2>
+        Selected work<span>.</span>
+      </h2>
+      <div class="studies">
+        {
+          studies.map((study) => (
+            <article>
+              <a href={"/work/" + study.slug + "/"}>
+                <div class={"preview " + study.slug}>
+                  <img
+                    loading="lazy"
+                    width={1500}
+                    height={919}
+                    src={"/assets/" + study.slug + ".webp"}
+                    alt={study.alt}
+                  />
+                </div>
+                <div class="caption">
+                  <div>
+                    <span class="category">{study.category}</span>
+                    <h3>{study.name}</h3>
+                  </div>
+                  <span class="read">
+                    Case study <ArrowUpRight />
+                  </span>
+                </div>
+              </a>
+              <p>{study.description}</p>
+            </article>
+          ))
+        }
+      </div>
+      {
+        projects.map((project) => (
+          <article class="other">
+            <div>
+              <span class="category">{project.category}</span>
+              <h3>{project.name}</h3>
+            </div>
+            <p>{project.description}</p>
+            <Links project={project} />
+          </article>
+        ))
+      }
+    </section>
+    <section id="experience" class="block">
+      <h2>
+        Experience<span>.</span>
+      </h2>
+      {
+        jobs.map(([date, title, company, desc]) => (
+          <article class="job">
+            <span class="category">{date}</span>
+            <div>
+              <h3>{title}</h3>
+              <strong>{company}</strong>
+            </div>
+            <p>{desc}</p>
+          </article>
+        ))
+      }
+    </section>
+    <section id="about" class="block about">
+      <div>
+        <h2>
+          About me<span>.</span>
+        </h2>
+        <Resume />
+      </div>
+      <div>
+        <p>
+          I’m a full-stack developer in Tripoli, Lebanon, with 2+ years of
+          professional experience. I’ve worked on both sides of a booking, from
+          the screen a customer taps to the database check that keeps two people
+          from reserving the same slot.
+        </p>
+        <dl>
+          <dt>Web & mobile</dt>
+          <dd>TypeScript, React, Next.js, Angular, Ionic, Capacitor</dd>
+          <dt>APIs & data</dt>
+          <dd>Node.js, NestJS, REST, PostgreSQL, Prisma, Docker</dd>
+          <dt>Enterprise</dt>
+          <dd>C# / .NET, Dataverse, Power Apps, PCF</dd>
+          <dt>Education</dt>
+          <dd>B.Sc. in Computer Science, Lebanese University, 2024</dd>
+          <dt>Training</dt>
+          <dd>
+            UX to Deployment, NumericSlick × MasarUX, 2026
+            <br />
+            Artificial Intelligence, DOT Lebanon, 2024
+          </dd>
+          <dt>Languages</dt>
+          <dd>Arabic (native), English (fluent)</dd>
+        </dl>
+      </div>
+    </section>
+  </main>
+</Layout>

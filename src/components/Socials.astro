@@ -1,0 +1,16 @@
+---
+import { profiles } from "../data";
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
+---
+
+<div class="social">
+  {
+    profiles.map(([label, url]) => (
+      <a href={url}>
+        <span class={label.toLowerCase()} aria-hidden="true" />
+        {label}
+        <ArrowUpRight />
+      </a>
+    ))
+  }
+</div>

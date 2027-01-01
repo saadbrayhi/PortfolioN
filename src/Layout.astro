@@ -1,0 +1,122 @@
+---
+import ArrowUp from "@lucide/astro/icons/arrow-up";
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
+import Menu from "@lucide/astro/icons/menu";
+import X from "@lucide/astro/icons/x";
+import Socials from "./components/Socials.astro";
+import type { Study } from "./data";
+import "./style.css";
+
+interface Props {
+  study?: Study;
+}
+const { study } = Astro.props;
+const title = study
+  ? study.name + " case study — Saad Al Brayhi"
+  : "Saad Al Brayhi — Full-Stack Software Engineer";
+const description =
+  study?.description ??
+  "Software engineer in Tripoli, Lebanon. Explore my work on web and mobile applications, enterprise CRM systems and geospatial data.";
+const image = new URL(
+  study ? "/assets/" + study.slug + ".webp" : "/assets/og-cover.jpg",
+  Astro.site,
+);
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const base = study ? "/" : "";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/assets/manrope.woff2"
+      crossorigin="anonymous"
+    />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:type" content={study ? "article" : "website"} />
+    <meta property="og:site_name" content="Saad Al Brayhi" />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:alt" content={study?.alt ?? title} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <div class:list={[{ mast: !study }]}>
+      <header class="wrap">
+        <a
+          href={study ? "/" : "#top"}
+          class="brand"
+          aria-label="Saad Al Brayhi home"></a>
+        <button
+          class="toggle"
+          aria-label="Toggle menu"
+          aria-expanded="false"
+          aria-controls="links"><Menu /><X /></button
+        >
+        <nav id="links" aria-label="Main">
+          <a href={base + "#projects"}>Projects</a>
+          <a href={base + "#experience"}>Experience</a>
+          <a href={base + "#about"}>About</a>
+        </nav>
+        <a class="pill talk" href="#contact">Let’s talk <ArrowUpRight /></a>
+      </header>
+      <slot />
+    </div>
+    <footer id="contact">
+      <div class="wrap">
+        <span class="label">Contact</span>
+        <h2>Let’s talk.</h2>
+        <a class="email" href="mailto:saad.o.brayhi@gmail.com">
+          saad.o.brayhi@gmail.com <ArrowUpRight />
+        </a>
+        <div class="end">
+          <span>© {new Date().getFullYear()} Saad Al Brayhi</span>
+          <Socials />
+          <a href="#top">
+            Back to top <ArrowUp />
+          </a>
+        </div>
+      </div>
+    </footer>
+    <script>
+      const header = document.querySelector("header")!;
+      const toggle = header.querySelector("button")!;
+      const nav = header.querySelector("nav")!;
+      function menu(open: boolean) {
+        toggle.setAttribute("aria-expanded", String(open));
+        nav.classList.toggle("open", open);
+      }
+      toggle.addEventListener("click", () =>
+        menu(!nav.classList.contains("open")),
+      );
+      header.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && nav.classList.contains("open")) {
+          menu(false);
+          toggle.focus();
+        }
+      });
+      document.addEventListener("click", (event) => {
+        if (event.target instanceof Node && !toggle.contains(event.target))
+          menu(false);
+      });
+      header.addEventListener("focusout", (event) => {
+        if (
+          event.relatedTarget instanceof Node &&
+          !header.contains(event.relatedTarget)
+        )
+          menu(false);
+      });
+    </script>
+  </body>
+</html>

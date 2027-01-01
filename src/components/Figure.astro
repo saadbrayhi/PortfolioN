@@ -1,0 +1,94 @@
+---
+import RotateCw from "@lucide/astro/icons/rotate-cw";
+const plates = [7, 6, 5, 4, 3, 2, 1, 0];
+---
+
+<button
+  type="button"
+  class="stage"
+  disabled
+  aria-label="Replay the SB animation"
+>
+  <svg viewBox="0 0 640 540" class="orbit" fill="none" aria-hidden="true">
+    <g stroke="currentColor" stroke-width=".8">
+      <ellipse
+        cx="320"
+        cy="270"
+        rx="346"
+        ry="151"
+        transform="rotate(-28 320 270)"></ellipse>
+      <ellipse
+        cx="320"
+        cy="270"
+        rx="310"
+        ry="217"
+        transform="rotate(-44 320 270)"
+        stroke-dasharray="2 5"></ellipse>
+      <path
+        d="M60 115h14m-7-7v14m491 289h14m-7-7v14M306 20h10m-5-5v10M111 493h10m-5-5v10"
+      ></path>
+    </g>
+    <g fill="var(--blue)">
+      <circle cx="67" cy="272" r="4"></circle>
+      <circle cx="615" cy="91" r="5"></circle>
+      <circle cx="434" cy="396" r="3"></circle>
+    </g>
+  </svg>
+  <span class="sculpture">
+    {plates.map((i) => <span class="plate" style={{ "--i": i }} />)}
+    <span class="plate face" style={{ "--i": 0 }}>
+      <picture>
+        <source media="(max-width: 720px)" srcset="/assets/cap-small.webp" />
+        <img
+          src="/assets/cap.webp"
+          crossorigin="anonymous"
+          width="1080"
+          height="840"
+          alt=""
+          fetchpriority="high"
+        />
+      </picture>
+      <span class="shine"></span>
+    </span>
+  </span>
+  <span class="replay">
+    <RotateCw size={15} />
+    Replay
+  </span>
+</button><script>
+  const stage = document.querySelector<HTMLButtonElement>(".stage")!;
+  const motion = matchMedia("(prefers-reduced-motion: reduce), (update: slow)");
+  let visible = true;
+  function sync() {
+    stage.disabled = motion.matches;
+    stage.classList.toggle("paused", document.hidden || !visible);
+  }
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
+  }).observe(stage);
+  document.addEventListener("visibilitychange", sync);
+  motion.addEventListener("change", sync);
+  sync();
+  stage.addEventListener("click", () => {
+    for (const animation of stage.getAnimations({ subtree: true })) {
+      if (animation instanceof CSSAnimation) animation.currentTime = 0;
+    }
+  });
+  stage.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse" || stage.disabled) return;
+    const box = stage.getBoundingClientRect();
+    stage.style.setProperty(
+      "--x",
+      String((e.clientX - box.left) / box.width - 0.5),
+    );
+    stage.style.setProperty(
+      "--y",
+      String((e.clientY - box.top) / box.height - 0.5),
+    );
+  });
+  stage.addEventListener("pointerleave", () => {
+    stage.style.removeProperty("--x");
+    stage.style.removeProperty("--y");
+  });
+</script>

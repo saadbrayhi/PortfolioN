@@ -1,19 +1,21 @@
 # Saad Al Brayhi — Software Engineer
 
-[Portfolio](https://saad-portfolio-2vt.pages.dev/) built with Next.js App Router, React and TypeScript. The site exports static HTML, CSS and JavaScript with no backend or environment variables.
+[Portfolio](https://saadbrayhi.me) built with Astro and TypeScript. The site serves static HTML and two small scripts for the navigation and monogram. No backend or environment variables are required.
 
 ## Development
 
-Use Node.js 24 and npm. Run `npm ci` and `npm run dev`. On Windows PowerShell, use `npm.cmd ci` and `npm.cmd run dev`. Open http://localhost:3000. Edit featured projects and roles in `app/data.ts`, page sections in `app/page.tsx` and styles in `app/style.css`.
+Use Node 24 and npm. Run `npm ci`, then `npm run dev` on port 3000. On Windows PowerShell use `npm.cmd`. Edit projects and jobs in `src/data.ts`, the homepage in `src/pages/index.astro` and styles in `src/style.css`. Each study generates a page at `/work/<slug>/` and a sitemap entry.
 
-Run `npm run lint`, `npm run typecheck` and `npm run build`. To verify the exported site run `python3 -m http.server 8080 -d out`. Test mobile navigation and Escape, project links, SB replay and reduced motion.
+Run `npm run lint`, `npm run typecheck` and `npm run build`. Serve the export with `python3 -m http.server 8080 -d out`. Test mobile navigation and Escape, the PDF download, case study links, keyboard replay, reduced motion and the layout with JavaScript disabled. Use Lighthouse against the production output for performance checks.
 
-## Cloudflare Pages
+## Hosting
 
-Keep the existing Pages project and GitHub connection. Set the production branch to `main`, build command to `npm run build`, output directory to `out` and root to the repository root. Use Node 24. Save these settings before deploying the migration. Pushes to main trigger production builds when automatic deployments are enabled.
+Keep the existing Cloudflare Pages project and GitHub connection. Use the repository root, production branch `main`, Node 24, build command `npm run build` and output directory `out`. The canonical domain is set in `astro.config.mjs`.
 
-## Artwork and credits
+## Artwork and content
 
-The infinity ribbon in `app/monogram.worker.js` forms the SB monogram in a dedicated worker using OffscreenCanvas and WebGL 2. The page serves a responsive still image until the first rendered frame is ready. The still image remains visible with reduced motion or when worker rendering is unavailable. Click or tap the animated monogram, or focus it and press Enter or Space to replay.
+The SB sculpture uses a polished face and eight stacked cobalt plates. The narrow layout uses four double plates. Each plate follows a staggered path, with a separate masked reflection. The sequence ends after 3.25 seconds. Pointer input changes the perspective. Click or use Enter or Space to replay. The layers are visible without JavaScript or WebGL. The page pauses motion out of view and honors reduced motion.
 
-Self-hosted Manrope (OFL), Lucide icons (ISC) and technology marks from Simple Icons. License files are in public/assets. Project artwork uses Pathly destination imagery and NASA GIBS imagery from EarthPulse (February 15, 2026).
+The downloadable CV is the supplied PDF and includes personal contact details. Project screenshots come from local builds of [EarthPulse](https://github.com/saadbrayhi/Earth-Pulse) and [Pathly](https://github.com/saadbrayhi/Pathly). EarthPulse’s technical details come from the study documentation and analysis report. The Pathly request flow follows the public route, service and repository implementation. Backgrounds use Pathly destination photography and EarthPulse NASA GIBS imagery (February 15, 2026).
+
+Self-hosted Manrope (OFL), Lucide icons (ISC) and social marks from Simple Icons. License files are in public/assets.

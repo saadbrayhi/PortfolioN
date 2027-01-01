@@ -1,0 +1,19 @@
+---
+import type { Project } from "../data";
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+---
+
+<div class="links">
+  {
+    project.links.map(([url, label]) => (
+      <a aria-label={project.name + " " + label} href={url}>
+        {label}
+        <ArrowUpRight />
+      </a>
+    ))
+  }
+</div>

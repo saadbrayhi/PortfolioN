@@ -1,9 +1,10 @@
-import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTypescript from "eslint-config-next/typescript";
-
-export default defineConfig([
-  ...nextVitals,
-  ...nextTypescript,
-  globalIgnores([".next/**", "out/**", "next-env.d.ts"]),
-]);
+import astro from "eslint-plugin-astro";
+import ts from "typescript-eslint";
+export default [
+  ...ts.configs.recommended,
+  ...astro.configs.recommended,
+  {
+    files: ["**/*.astro"],
+    languageOptions: { parserOptions: { parser: ts.parser } },
+  },
+];

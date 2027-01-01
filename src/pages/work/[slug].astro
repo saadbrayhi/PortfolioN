@@ -1,0 +1,108 @@
+---
+import Layout from "../../Layout.astro";
+import ArrowLeft from "@lucide/astro/icons/arrow-left";
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import { studies, type Study } from "../../data";
+import Links from "../../components/Links.astro";
+export function getStaticPaths() {
+  return studies.map((study, i) => ({
+    params: { slug: study.slug },
+    props: { study, next: studies[(i + 1) % studies.length] },
+  }));
+}
+interface Props {
+  study: Study;
+  next: Study;
+}
+const { study, next } = Astro.props;
+---
+
+<Layout study={study}>
+  <main class="wrap case" id="main">
+    <a href="/#projects">
+      <ArrowLeft />
+      All projects
+    </a>
+    <div class="overview">
+      <div>
+        <div class="label">{study.category}</div>
+        <h1>
+          {study.name}
+          <span>.</span>
+        </h1>
+        <Links project={study} />
+      </div>
+      <div>
+        <p>{study.role}</p>
+        <strong>{study.stack}</strong>
+      </div>
+    </div>
+    <div class={"preview " + study.slug}>
+      <img
+        loading="eager"
+        width={1500}
+        height={919}
+        src={"/assets/" + study.slug + ".webp"}
+        alt={study.alt}
+        fetchpriority="high"
+      />
+    </div>
+    <section>
+      <h2>The challenge</h2>
+      <p>{study.problem}</p>
+    </section>
+    <ol class="flow">
+      {
+        study.flow.map((step) => (
+          <li>
+            {step}
+            <ArrowRight aria-hidden="true" />
+          </li>
+        ))
+      }
+    </ol>
+    <section>
+      <h2>Engineering decisions</h2>
+      <div>
+        {
+          study.decisions.map(([heading, copy]) => (
+            <div>
+              <h3>{heading}</h3>
+              <p>{copy}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+    {
+      study.slug === "earthpulse" && (
+        <figure>
+          <img
+            loading="lazy"
+            width={1500}
+            height={919}
+            src="/assets/explorer.webp"
+            alt="The Leaflet map with a vertical comparison divider between the two radar observations"
+          />
+          <figcaption>
+            Radar comparison in EarthPulse’s explorer, October 6 and 30, 2026.
+          </figcaption>
+        </figure>
+      )
+    }
+    <section>
+      <h2>Outcome</h2>
+      <div>
+        <p>{study.outcome}</p>
+        <Links project={study} />
+      </div>
+    </section>
+    <a class="next" href={"/work/" + next.slug + "/"}>
+      Next project{" "}
+      <strong>
+        {next.name}
+        <ArrowRight />
+      </strong>
+    </a>
+  </main>
+</Layout>
