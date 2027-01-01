@@ -52,8 +52,8 @@ function makeParticles() {
 export function mountMonogram(art) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 960;
-  art.querySelector(".stage").prepend(canvas);
-  const pause = art.querySelector(".pause");
+  const stage = art.querySelector(".stage");
+  stage.prepend(canvas);
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const gl = canvas.getContext("webgl2", { antialias: false, depth: true });
   const accent = getComputedStyle(art).getPropertyValue("--accent").trim();
@@ -64,8 +64,8 @@ export function mountMonogram(art) {
 
   const palette = `
   uniform vec3 accentColor;
-  const vec3 slate = vec3(.43,.51,.66);
-  const vec3 silver = vec3(.84,.9,.99);
+  const vec3 slate = vec3(.38,.39,.41);
+  const vec3 silver = vec3(.95,.94,.91);
 `;
   // One path drives the fabric and the particles departing from its surface.
   const ribbonPath = `
@@ -167,7 +167,7 @@ export function mountMonogram(art) {
     float gleam=pow(.5+.5*cos(phase),7.);
     float shine=pow(.5+.5*cos(10.*v+3.*sin(2.*t+v-time*.8)),4.);
     float tint=smoothstep(-.79,.74,pos.x+.17*sin(phase)+.22*v);
-    vec3 ink=mix(slate,accentColor,tint)*.68;
+    vec3 ink=mix(slate,accentColor,tint)*.52;
     float u=v*mix(22.,11.,formation)+.22*sin(t*4.+v*6.-time);
     float aa=max(fwidth(u),.001);
     float line=1.-smoothstep(.01,.02+aa*.65,abs(fract(u+.5)-.5));
@@ -180,7 +180,7 @@ export function mountMonogram(art) {
     vec3 tone=mix(ink,silver,min(.93,spec*1.16));
     float depth=smoothstep(-.58,.4,pos.z);
     float fiber=.74+.26*sin(v*61.+.9*sin(phase));
-    float alpha=(.55+.24*line*fiber+.19*edge)*fall*(1.-outer)*(.64+.36*depth);
+    float alpha=(.65+.2*line*fiber+.15*edge)*fall*(1.-outer)*(.64+.36*depth);
     color=vec4(tone*alpha,alpha);
   }`,
     );
@@ -238,7 +238,7 @@ export function mountMonogram(art) {
      p.y+=.018*sin(time*.94);
      if(kind==1.) intensity=1.08;
      if(kind==0.) intensity*=1.48;
-     if(kind==2.) intensity=.12+.18*(1.-depth);
+     if(kind==2.) intensity=.22+.26*(1.-depth);
      p+=.004*(seed.xy-.5);
      if(seed.x>.963){
        p+=.15*pow(seed.z,3.)*vec2(cos(seed.y*48.+time*.45),sin(seed.y*48.+time*.45));
@@ -260,7 +260,7 @@ export function mountMonogram(art) {
    float push=(1.-smoothstep(.0,.24,dist))*pointer.z*settle;
    p+=turn((seed.y-.5)*1.9)*delta/max(.001,dist)*push*(.07+.17*seed.z);
    float tint=smoothstep(-.8,.85,p.x-p.y*.6);
-   vec3 tintColor=mix(accentColor*.77,slate*.82,tint*.55);
+   vec3 tintColor=mix(accentColor*.26,slate*.76,tint*.55);
    tintColor=mix(tintColor,silver,.28*sparkle);
    if(kind==2.)tintColor=accentColor*.42;
    if(kind==1.)tintColor=mix(tintColor,silver,.43);
@@ -297,8 +297,7 @@ export function mountMonogram(art) {
       scroll = 0,
       last = 0,
       frame,
-      visible = false,
-      paused = false;
+      visible = false;
 
     let replay = 0;
     function bind(pass, formation) {
@@ -352,6 +351,7 @@ export function mountMonogram(art) {
     function sync() {
       cancelAnimationFrame(frame);
       if (gl.isContextLost()) return;
+      stage.disabled = motion.matches;
       if (motion.matches) {
         seconds = 4;
         replay = 0;
@@ -359,7 +359,7 @@ export function mountMonogram(art) {
       }
       draw();
       last = performance.now();
-      if (visible && !paused && !motion.matches && !document.hidden)
+      if (visible && !motion.matches && !document.hidden)
         frame = requestAnimationFrame(tick);
     }
     const resize = new ResizeObserver(() => {
@@ -403,31 +403,19 @@ export function mountMonogram(art) {
           hover = false;
       });
     }
-    const replayButton = art.querySelector(".replay");
     function restart() {
-      if (motion.matches || paused) return;
+      if (motion.matches) return;
       if (seconds < 2.6 || (replay && seconds - replay < 3.65)) {
         seconds = replay = 0;
         return;
       }
       replay = seconds;
     }
-    replayButton.onclick = restart;
-    canvas.onclick = restart;
-    pause.onclick = () => {
-      paused = !paused;
-      replayButton.disabled = paused;
-
-      pause.setAttribute(
-        "aria-label",
-        paused ? "Play animation" : "Pause animation",
-      );
-      pause.classList.toggle("paused", paused);
-      sync();
-    };
+    stage.addEventListener("click", restart);
     canvas.addEventListener("webglcontextlost", () => {
       if (!canvas.isConnected) return;
       cancelAnimationFrame(frame);
+      stage.disabled = true;
       art.classList.remove("ready");
     });
     return () => {
@@ -438,7 +426,8 @@ export function mountMonogram(art) {
       motion.removeEventListener("change", sync);
       canvas.removeEventListener("pointermove", track);
       canvas.removeEventListener("pointerdown", track);
-      canvas.onclick = pause.onclick = replayButton.onclick = null;
+      stage.removeEventListener("click", restart);
+      stage.disabled = true;
       art.classList.remove("ready");
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     };

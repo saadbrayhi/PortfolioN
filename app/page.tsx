@@ -24,38 +24,32 @@ function Socials() {
     </div>
   );
 }
-function Artwork({ index }: { index: number }) {
+function Artwork({ project }: { project: (typeof projects)[number] }) {
   return (
-    <div className={"art a" + index} aria-hidden="true">
-      {index === 0 ? (
-        <div className="crm">
-          <b>VNEXT</b> / Sales pipeline
-          <div>
-            {["Leads", "Qualified", "Opportunities", "Won"].map((s, i) => (
-              <div key={s}>
-                {s}
-                {Array.from({ length: [3, 2, 3, 1][i] }, (_, j) => (
-                  <i key={j} />
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : (
+    <div className="art" aria-hidden="true">
+      {project.image ? (
         <>
-          <img
-            alt=""
-            src={
-              "/assets/" +
-              ["", "wetlands.webp", "france.jpg", "skilltrade-preview.jpg"][
-                index
-              ]
-            }
-          />
-          {index !== 3 && (
-            <strong>{index === 1 ? "EarthPulse" : "Pathly"}</strong>
+          <img loading="lazy" alt="" src={"/assets/" + project.image} />
+          {project.name !== "SkillTrade" && (
+            <strong
+              className={project.name === "Pathly" ? "pathly" : undefined}
+            >
+              {project.name}
+            </strong>
           )}
         </>
+      ) : (
+        <div className="directory">
+          <b>Users</b>
+          <div className="search">Search users</div>
+          {["AL", "MS", "JS", "RK"].map((initials) => (
+            <div className="record" key={initials}>
+              <span>{initials}</span>
+              <i />
+              <i />
+            </div>
+          ))}
+        </div>
       )}
     </div>
   );
@@ -77,8 +71,8 @@ export default function Page() {
               Brayhi
             </h1>
             <p>
-              I build web and mobile apps, from the interfaces people use to the
-              APIs and databases behind them.
+              I build web and mobile applications for hospitality, retail and
+              car rental businesses using TypeScript, REST APIs and PostgreSQL.
             </p>
             <div className="actions">
               <a className="primary" href="#projects">
@@ -90,7 +84,7 @@ export default function Page() {
               <span>
                 <Globe2 aria-hidden="true" /> Tripoli, Lebanon
               </span>
-              <span>Available for work</span>
+              <span>2+ years of experience</span>
             </div>
           </div>
           <Figure />
@@ -132,9 +126,9 @@ export default function Page() {
         </div>
         <section id="projects">
           <h2>Selected projects</h2>
-          {projects.map((p, index) => (
+          {projects.map((p) => (
             <article key={p.name}>
-              <Artwork index={index} />
+              <Artwork project={p} />
               <div>
                 <small>{p.category}</small>
                 <h3>{p.name}</h3>
@@ -148,29 +142,6 @@ export default function Page() {
               </div>
             </article>
           ))}
-          <details>
-            <summary>More projects</summary>
-            <h3>User Management</h3>
-            <p>
-              Angular and Ionic clients share a NestJS API with server-side
-              search and pagination.
-            </p>
-            <a href="https://user-crud-assignment-zeta.vercel.app/">
-              Live demo ↗
-            </a>
-            <a href="https://github.com/saadbrayhi/UserM-Web">Web code ↗</a>
-            <a href="https://github.com/saadbrayhi/user-management-mobile">
-              Mobile code ↗
-            </a>
-            <h3>Task Management</h3>
-            <p>
-              A React task manager with an Express API and PostgreSQL
-              persistence.
-            </p>
-            <a href="https://github.com/saadbrayhi/Tmanagement">
-              Source code ↗
-            </a>
-          </details>
         </section>
         <section id="experience">
           <h2>Experience</h2>
@@ -189,16 +160,18 @@ export default function Page() {
           <h2>About me</h2>
           <div>
             <p>
-              I'm a software engineer based in Tripoli, Lebanon, with over two
-              years of experience in hospitality, retail and car rental
-              software. My work spans TypeScript interfaces, REST APIs and
-              PostgreSQL, and more recently C# and Microsoft Power Platform.
+              I’m a software engineer based in Tripoli, Lebanon. My work spans
+              customer-facing apps and the systems behind them, from hotel
+              reservations to vehicle registration. At VNEXT, I work on an
+              enterprise sales CRM using C# and Microsoft Power Platform.
             </p>
             <p>
-              I studied Computer Science at Lebanese University (B.Sc., 2024)
-              and completed training in AI with DOT Lebanon and UX to Deployment
-              with NumericSlick × MasarUX. I speak Arabic and English.
+              I earned a B.Sc. in Computer Science from the Faculty of Science
+              at Lebanese University in 2024. I completed artificial
+              intelligence training with DOT Lebanon in 2024 and the UX to
+              Deployment Bootcamp with NumericSlick and MasarUX in 2026.
             </p>
+            <p>Arabic is my native language, and I’m fluent in English.</p>
           </div>
         </section>
         <section id="contact">

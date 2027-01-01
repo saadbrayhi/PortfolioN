@@ -4,9 +4,9 @@
 
 ## Development
 
-Use Node.js 24 and npm. Run `npm ci` and `npm run dev`. Open http://localhost:3000. Edit featured projects and roles in `app/data.ts`, page sections in `app/page.tsx` and styles in `app/style.css`.
+Use Node.js 24 and npm. Run `npm ci` and `npm run dev`. On Windows PowerShell, use `npm.cmd ci` and `npm.cmd run dev`. Open http://localhost:3000. Edit featured projects and roles in `app/data.ts`, page sections in `app/page.tsx` and styles in `app/style.css`.
 
-Run `npm run typecheck` and `npm run build`. To verify the exported site run `python3 -m http.server 8080 -d out`. Test mobile navigation and Escape, project links, More projects, sculpture controls and reduced motion.
+Run `npm run typecheck` and `npm run build`. To verify the exported site run `python3 -m http.server 8080 -d out`. Test mobile navigation and Escape, project links, SB replay and reduced motion.
 
 ## Cloudflare Pages
 
@@ -14,6 +14,6 @@ Keep the existing Pages project and GitHub connection. Set the production branch
 
 ## Artwork and credits
 
-The original WebGL infinity ribbon in `app/monogram.js` forms the SB monogram and falls back to `public/assets/sb.webp`. Use the arrows to switch artwork. The interactive knot in `app/figure.tsx` uses projected circular cross-sections drawn on Canvas. The static fallback is in `public/assets/knot.webp`. Reduced motion shows a still image.
+The original WebGL infinity ribbon in `app/monogram.js` forms the SB monogram and falls back to `public/assets/sb.webp`. Click or tap the monogram, or focus it and press Enter or Space to replay the animation. Reduced motion shows a still image.
 
 Self-hosted Manrope (OFL), Lucide icons (ISC) and technology marks from Simple Icons. License files are in public/assets. Project artwork uses Pathly destination imagery and NASA GIBS imagery from EarthPulse (February 15, 2026).
