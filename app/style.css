@@ -8,13 +8,14 @@
   box-sizing: border-box;
 }
 :root {
-  --ink: #221c18;
-  --muted: #5e5148;
-  --accent: #9b3025;
-  --accent-strong: #7b231c;
-  --panel: #ede3d4;
-  --surface: #faf4e9;
-  --line: #cabaac;
+  --ink: #fafafa;
+  --muted: #bbbbc2;
+  --accent: #ff575e;
+  --red: #d6122a;
+  --accent-strong: #ab0b20;
+  --panel: #151517;
+  --surface: #09090b;
+  --line: #38383e;
   --radius: 5px;
   scroll-behavior: smooth;
 }
@@ -61,7 +62,7 @@ svg {
 }
 .skip:focus {
   top: 0;
-  background: white;
+  background: var(--panel);
   z-index: 4;
 }
 header,
@@ -92,7 +93,8 @@ header {
   width: 47px;
   height: 47px;
   justify-content: center;
-  border: 1px solid var(--line);
+  background: var(--red);
+  color: white;
   border-radius: var(--radius);
   font-size: 22px;
   letter-spacing: -0.07em;
@@ -142,7 +144,7 @@ small {
   content: "";
   width: 28px;
   height: 1px;
-  background: var(--accent);
+  background: var(--red);
 }
 h1,
 h2,
@@ -174,7 +176,7 @@ p {
   margin: 32px 0;
 }
 .primary {
-  background: var(--accent);
+  background: var(--red);
   color: white;
   padding: 16px 24px;
   gap: 22px;
@@ -186,8 +188,8 @@ p {
   color: white;
 }
 .talk:hover {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--red);
+  border-color: var(--red);
   color: white;
 }
 .social {
@@ -226,8 +228,12 @@ figure {
 .stack div {
   gap: 9px;
 }
+.social img,
 .stack img {
-  opacity: 0.7;
+  filter: brightness(0) invert(1);
+}
+.stack img {
+  opacity: 0.82;
 }
 section:not(.hero) {
   padding: clamp(60px, 8vw, 100px) 0;
@@ -309,7 +315,7 @@ article:hover img {
   color: white;
   font-size: 11cqw;
   letter-spacing: -0.07em;
-  text-shadow: 0 4px 30px #17201e88;
+  text-shadow: 0 4px 30px #000000aa;
 }
 .art:has(strong) img {
   filter: saturate(0.8) brightness(0.72);
@@ -318,14 +324,14 @@ article:hover img {
   font: italic 16cqw Georgia;
 }
 .art:has(.directory) {
-  background: #b9a494;
+  background: #26262b;
 }
 .directory {
   width: 70%;
   padding: 4% 5%;
   background: var(--surface);
   border-radius: 2cqw;
-  box-shadow: 0 3cqw 6cqw #201d1840;
+  box-shadow: 0 3cqw 6cqw #00000080;
   font-size: 3cqw;
   transform: rotate(-5deg);
 }
@@ -350,14 +356,14 @@ article:hover img {
   border-radius: 50%;
   width: 4.8cqw;
   height: 4.8cqw;
-  background: var(--ink);
-  color: var(--surface);
+  background: var(--red);
+  color: white;
   font-size: 1.6cqw;
 }
 .record i {
   width: 30%;
   height: 1cqw;
-  background: #bbb7af;
+  background: #717178;
   border-radius: 1cqw;
 }
 .record i:last-child {
@@ -397,8 +403,8 @@ article:hover img {
   margin-bottom: 18px;
 }
 #contact {
-  background: var(--ink);
-  color: var(--surface);
+  background: var(--red);
+  color: white;
   border-radius: var(--radius);
   border-bottom: 0;
   margin-top: clamp(40px, 6vw, 76px);
@@ -412,7 +418,11 @@ article:hover img {
   letter-spacing: -0.04em;
 }
 #contact a:hover {
-  color: #f3bdab;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+#contact a:focus-visible {
+  outline-color: white;
 }
 #contact svg {
   width: 1em;
@@ -550,7 +560,7 @@ footer {
   aspect-ratio: 1.15;
   transition: none;
   touch-action: pan-y;
-  background: radial-gradient(ellipse at 49% 55%, #e6d8c7, transparent 65%);
+  background: radial-gradient(ellipse at 49% 55%, #2f1015, transparent 65%);
 }
 .monogram .stage::after {
   content: "";
@@ -559,7 +569,7 @@ footer {
   inset: auto 9% 7%;
   height: 9%;
   z-index: -1;
-  background: radial-gradient(ellipse, #38211b50, transparent 68%);
+  background: radial-gradient(ellipse, #97001e54, transparent 68%);
 }
 .monogram canvas,
 .monogram picture img {

@@ -61,8 +61,8 @@ function startMonogram(canvas, accentRgb, compact, initialSize) {
   canvas.addEventListener("webglcontextlost", contextLost);
   const palette = `
   uniform vec3 accentColor;
-  const vec3 graphite = vec3(.20,.19,.18);
-  const vec3 silver = vec3(.93,.91,.87);
+  const vec3 graphite = vec3(.29,.30,.34);
+  const vec3 silver = vec3(.96,.97,1.);
 `;
   // One path drives the fabric and the particles departing from its surface.
   const ribbonPath = `
@@ -164,7 +164,7 @@ function startMonogram(canvas, accentRgb, compact, initialSize) {
     float gleam=pow(.5+.5*cos(phase),7.);
     float shine=pow(.5+.5*cos(10.*v+3.*sin(2.*t+v-time*.8)),4.);
     float tint=smoothstep(-.79,.74,pos.x+.17*sin(phase)+.22*v);
-    vec3 ink=mix(graphite,accentColor*.72,tint*.35);
+    vec3 crimson=accentColor*vec3(1.,.13,.28);
     float u=v*mix(22.,11.,formation)+.22*sin(t*4.+v*6.-time);
     float aa=max(fwidth(u),.001);
     float line=1.-smoothstep(.01,.02+aa*.65,abs(fract(u+.5)-.5));
@@ -174,9 +174,11 @@ function startMonogram(canvas, accentRgb, compact, initialSize) {
     float outer=smoothstep(1.,1.045,w);
     vec3 lightDirection=normalize(vec3(-.5,.75,.68));
     float diffuse=abs(dot(normal,lightDirection));
+    vec3 ink=mix(crimson*.44,crimson,tint*.5+.5*diffuse);
     float spec=.42*pow(diffuse,5.)+.24*gleam+.14*shine+.5*edge+.26*rim;
     spec+=.36*pointer.z*exp(-13.*dot(pos.xy-pointer.xy,pos.xy-pointer.xy));
-    vec3 tone=mix(ink,silver,min(.93,spec*1.16));
+    vec3 tone=ink*(.8+.45*line)+vec3(.5,.04,.015)*spec;
+    tone=mix(tone,vec3(1.,.76,.75),min(.96,pow(spec,3.)*.86));
     float depth=smoothstep(-.58,.4,pos.z);
     float fiber=.74+.26*sin(v*61.+.9*sin(phase));
     float alpha=(.79+.13*line*fiber+.08*edge)*fall*(1.-outer)*(.64+.36*depth);
@@ -259,10 +261,10 @@ function startMonogram(canvas, accentRgb, compact, initialSize) {
    float push=(1.-smoothstep(.0,.24,dist))*pointer.z*settle;
    p+=turn((seed.y-.5)*1.9)*delta/max(.001,dist)*push*(.07+.17*seed.z);
    float tint=smoothstep(-.8,.85,p.x-p.y*.6);
-   vec3 tintColor=mix(graphite*.66,accentColor*.52,tint*.44);
+   vec3 tintColor=mix(silver,graphite,tint*.58);
    tintColor=mix(tintColor,silver,.28*sparkle);
-   if(kind==2.)tintColor=mix(graphite,accentColor,.25)*.75;
-   if(kind==1.)tintColor=mix(tintColor,silver,.43);
+   if(kind==2.)tintColor=mix(graphite,accentColor,.28);
+   if(kind==1.)tintColor=mix(tintColor,silver,.86);
    particleColor=tintColor;
    opacity=min(.96,intensity*(1.+.55*push));
    gl_Position=vec4(p,0.,1.);
