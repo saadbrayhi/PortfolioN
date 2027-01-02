@@ -1,10 +1,10 @@
 # Saad Al Brayhi — Software Engineer
 
-[Portfolio](https://saad-portfolio-2vt.pages.dev/) built with Next.js App Router, React and TypeScript. The site exports static HTML, CSS and JavaScript with no backend or environment variables.
+[saadbrayhi.me](https://saadbrayhi.me) built with Next.js App Router, React and TypeScript. The site exports static HTML, CSS and JavaScript with no backend or environment variables.
 
 ## Development
 
-Use Node.js 24 and npm. Run `npm ci` and `npm run dev`. On Windows PowerShell, use `npm.cmd ci` and `npm.cmd run dev`. Open http://localhost:3000. Edit featured projects and roles in `app/data.ts`, page sections in `app/page.tsx` and styles in `app/style.css`.
+Use Node.js 24 and npm. Run `npm ci` and `npm run dev`. On Windows PowerShell, use `npm.cmd ci` and `npm.cmd run dev`. Open http://localhost:3000. Edit featured projects, roles, skills and education in `app/data.ts`, page sections in `app/page.tsx` and styles in `app/style.css`. Role dates use `YYYY-MM`; the years of experience and the copyright year are calculated from the current date.
 
 Run `npm run lint`, `npm run typecheck` and `npm run build`. To verify the exported site run `python3 -m http.server 8080 -d out`. Test mobile navigation and Escape, project links, SB replay and reduced motion.
 

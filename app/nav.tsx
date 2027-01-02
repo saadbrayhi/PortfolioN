@@ -1,12 +1,38 @@
 "use client";
-import { useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+
+const links = [
+  ["projects", "Projects"],
+  ["experience", "Experience"],
+  ["about", "About"],
+];
+
 export default function Nav() {
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("");
   const button = useRef<HTMLButtonElement>(null);
+
+  // A section is current while it crosses a thin band in the upper viewport.
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          if (isIntersecting) setActive(target.id);
+          else setActive((id) => (id === target.id ? "" : id));
+        }
+      },
+      { rootMargin: "-35% 0px -64% 0px" },
+    );
+    for (const [id] of links) {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    }
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <header
-      id="top"
       onKeyDown={(e) => {
         if (open && e.key === "Escape") {
           setOpen(false);
@@ -40,9 +66,15 @@ export default function Nav() {
         className={open ? "open" : ""}
         onClick={() => setOpen(false)}
       >
-        <a href="#projects">Projects</a>
-        <a href="#experience">Experience</a>
-        <a href="#about">About</a>
+        {links.map(([id, label]) => (
+          <a
+            key={id}
+            href={"#" + id}
+            aria-current={active === id ? "location" : undefined}
+          >
+            {label}
+          </a>
+        ))}
       </nav>
       <a className="talk" href="#contact" onClick={() => setOpen(false)}>
         Let’s talk <ArrowUpRight />
