@@ -1,12 +1,57 @@
 /* eslint-disable @next/next/no-img-element -- optimized local artwork and SVG icons for static hosting */
 import Nav from "./nav";
 import Figure from "./figure";
-import { projects, jobs } from "./data";
-import { ArrowDown, ArrowUpRight, ArrowUp, Globe2 } from "lucide-react";
+import CopyEmail from "./copy-email";
+import { CurrentYear, YearsOfExperience } from "./current";
+import { education, jobs, profile, projects, skills } from "./data";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  ArrowUp,
+  Download,
+  Globe2,
+} from "lucide-react";
+
+const careerStart = jobs.map((job) => job.start).sort()[0];
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  jobTitle: profile.role,
+  url: profile.url,
+  email: "mailto:" + profile.email,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Tripoli",
+    addressCountry: "LB",
+  },
+  alumniOf: { "@type": "CollegeOrUniversity", name: "Lebanese University" },
+  knowsLanguage: ["ar", "en"],
+  sameAs: [profile.github, profile.linkedin],
+};
+
+function MonthLabel({ value }: { value: string }) {
+  const label = new Date(value + "-01T00:00:00Z").toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  return <time dateTime={value}>{label}</time>;
+}
+function Tags({ items }: { items: string[] }) {
+  if (!items.length) return null;
+  return (
+    <ul className="tags" aria-label="Technologies">
+      {items.map((item) => (
+        <li key={item}>{item}</li>
+      ))}
+    </ul>
+  );
+}
 function Socials() {
   return (
     <div className="social">
-      <a href="https://github.com/saadbrayhi">
+      <a href={profile.github}>
         <img
           width="22"
           height="22"
@@ -14,7 +59,7 @@ function Socials() {
           alt="GitHub"
         />
       </a>
-      <a href="https://www.linkedin.com/in/saad-brayhi-425784397">
+      <a href={profile.linkedin}>
         <img
           width="21"
           height="21"
@@ -27,20 +72,17 @@ function Socials() {
 }
 function Artwork({ project }: { project: (typeof projects)[number] }) {
   return (
-    <div className="art" aria-hidden="true">
+    <div className="art">
       {project.image ? (
-        <>
-          <img loading="lazy" alt="" src={"/assets/" + project.image} />
-          {project.name !== "SkillTrade" && (
-            <strong
-              className={project.name === "Pathly" ? "pathly" : undefined}
-            >
-              {project.name}
-            </strong>
-          )}
-        </>
+        <img
+          loading="lazy"
+          width="1440"
+          height="973"
+          alt={"Screenshot of " + project.name}
+          src={"/assets/" + project.image}
+        />
       ) : (
-        <div className="directory">
+        <div className="directory" aria-hidden="true">
           <b>Users</b>
           <div className="search">Search users</div>
           {["AL", "MS", "JS", "RK"].map((initials) => (
@@ -61,6 +103,12 @@ export default function Page() {
       <a className="skip" href="#main">
         Skip to content
       </a>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <Nav />
       <main id="main">
         <section className="hero">
@@ -72,12 +120,15 @@ export default function Page() {
               Brayhi
             </h1>
             <p>
-              I build web and mobile applications for hospitality, retail and
-              car rental businesses using TypeScript, REST APIs and PostgreSQL.
+              I build web and mobile applications with TypeScript, REST APIs and
+              PostgreSQL, and work on an enterprise sales CRM with C#/.NET.
             </p>
             <div className="actions">
               <a className="primary" href="#projects">
                 View projects <ArrowDown />
+              </a>
+              <a className="secondary" href={profile.cv} download>
+                Download CV <Download aria-hidden="true" />
               </a>
               <Socials />
             </div>
@@ -85,7 +136,12 @@ export default function Page() {
               <span>
                 <Globe2 aria-hidden="true" /> Tripoli, Lebanon
               </span>
-              <span>2+ years of experience</span>
+              <span>
+                <YearsOfExperience
+                  since={careerStart}
+                  builtAt={new Date().toISOString()}
+                />
+              </span>
             </div>
           </div>
           <Figure />
@@ -98,6 +154,7 @@ export default function Page() {
             "Angular",
             "Node.js",
             "NestJS",
+            "C#/.NET",
             "PostgreSQL",
             "Docker",
           ].map((name, i) => (
@@ -115,6 +172,7 @@ export default function Page() {
                     "angular",
                     "nodedotjs",
                     "nestjs",
+                    "dotnet",
                     "postgresql",
                     "docker",
                   ][i] +
@@ -134,7 +192,7 @@ export default function Page() {
                 <small>{p.category}</small>
                 <h3>{p.name}</h3>
                 <p>{p.description}</p>
-                <em>{p.stack}</em>
+                <Tags items={p.stack} />
                 <div className="project-links">
                   {p.links.map(([url, label]) => (
                     <a key={url} href={url}>
@@ -148,14 +206,25 @@ export default function Page() {
         </section>
         <section id="experience">
           <h2>Experience</h2>
-          {jobs.map(([date, title, company, desc]) => (
-            <div className="job" key={company}>
-              <small>{date}</small>
+          {jobs.map((job) => (
+            <div className="job" key={job.company}>
+              <small className={job.end ? undefined : "current"}>
+                <MonthLabel value={job.start} />
+                &nbsp;—&nbsp;
+                {job.end ? <MonthLabel value={job.end} /> : "Present"}
+              </small>
               <div>
-                <h3>{title}</h3>
-                <em>{company}</em>
+                <h3>{job.title}</h3>
+                <em>{job.company}</em>
               </div>
-              <p>{desc}</p>
+              <div>
+                <ul className="highlights">
+                  {job.highlights.map((highlight) => (
+                    <li key={highlight}>{highlight}</li>
+                  ))}
+                </ul>
+                <Tags items={job.stack} />
+              </div>
             </div>
           ))}
         </section>
@@ -168,24 +237,53 @@ export default function Page() {
               reservations to vehicle registration. At VNEXT, I work on an
               enterprise sales CRM using C# and Microsoft Power Platform.
             </p>
-            <p>
-              I earned a B.Sc. in Computer Science from the Faculty of Science
-              at Lebanese University in 2024. I completed artificial
-              intelligence training with DOT Lebanon in 2024 and the UX to
-              Deployment Bootcamp with NumericSlick and MasarUX in 2026.
-            </p>
             <p>Arabic is my native language, and I’m fluent in English.</p>
+            <h3>Skills</h3>
+            <dl className="facts">
+              {skills.map(([group, items]) => (
+                <div key={group}>
+                  <dt>{group}</dt>
+                  <dd>{items}</dd>
+                </div>
+              ))}
+            </dl>
+            <h3>Education and training</h3>
+            <dl className="facts">
+              {education.map(([year, title, school]) => (
+                <div key={title}>
+                  <dt>{year}</dt>
+                  <dd>
+                    {title}
+                    <span>{school}</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
         <section id="contact">
           <h2>Let’s talk</h2>
-          <a href="mailto:saad.o.brayhi@gmail.com">
-            saad.o.brayhi@gmail.com <ArrowUpRight />
+          <a className="email" href={"mailto:" + profile.email}>
+            {profile.email} <ArrowUpRight aria-hidden="true" />
           </a>
+          <div className="contact-actions">
+            <CopyEmail email={profile.email} />
+            <a href={profile.cv} download>
+              Download CV <Download aria-hidden="true" />
+            </a>
+            <a href={profile.linkedin}>
+              LinkedIn <ArrowUpRight aria-hidden="true" />
+            </a>
+            <a href={profile.github}>
+              GitHub <ArrowUpRight aria-hidden="true" />
+            </a>
+          </div>
         </section>
       </main>
       <footer>
-        © 2026 Saad Al Brayhi
+        <span>
+          © <CurrentYear builtAt={new Date().toISOString()} /> {profile.name}
+        </span>
         <Socials />
         <a href="#top">
           Back to top <ArrowUp />

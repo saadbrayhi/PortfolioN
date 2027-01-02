@@ -1,9 +1,3 @@
-@font-face {
-  font-family: Manrope;
-  src: url(/assets/manrope.woff2);
-  font-weight: 200 800;
-  font-display: optional;
-}
 * {
   box-sizing: border-box;
 }
@@ -18,12 +12,13 @@
   --line: #38383e;
   --radius: 5px;
   scroll-behavior: smooth;
+  scroll-padding-top: 82px;
 }
 body {
   background: var(--surface);
   color: var(--ink);
   font:
-    600 15px Manrope,
+    600 15px var(--font-manrope),
     sans-serif;
   margin: auto;
   width: min(90%, 1260px);
@@ -85,9 +80,20 @@ footer,
 header {
   height: 82px;
   border-bottom: 1px solid var(--line);
-  position: relative;
-  z-index: 2;
+  position: sticky;
+  top: 0;
+  z-index: 3;
   font-weight: 700;
+}
+/* Extends the sticky bar to the viewport edges without causing overflow. */
+header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--surface);
+  box-shadow: 0 0 0 100vmax var(--surface);
+  clip-path: inset(0 -100vmax);
 }
 .brand {
   width: 47px;
@@ -110,6 +116,23 @@ nav {
   left: 50%;
   transform: translateX(-50%);
   gap: 44px;
+}
+nav a {
+  position: relative;
+  padding: 8px 0;
+}
+nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 2px;
+  height: 2px;
+  background: var(--red);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 240ms ease;
+}
+nav a[aria-current]::after {
+  transform: scaleX(1);
 }
 .talk,
 .primary {
@@ -172,7 +195,8 @@ p {
   width: 92%;
 }
 .actions {
-  gap: 27px;
+  flex-wrap: wrap;
+  gap: 16px;
   margin: 32px 0;
 }
 .primary {
@@ -183,6 +207,16 @@ p {
   border: 0;
   font-weight: 700;
 }
+.secondary {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 15px 20px;
+  gap: 14px;
+  font-weight: 700;
+}
+.secondary:hover {
+  border-color: var(--accent);
+}
 .primary:hover {
   background: var(--accent-strong);
   color: white;
@@ -192,8 +226,11 @@ p {
   border-color: var(--red);
   color: white;
 }
-.social {
-  gap: 21px;
+/* 44px tap targets around 22px icons. */
+.social a {
+  justify-content: center;
+  width: 44px;
+  height: 44px;
 }
 .social a:hover {
   opacity: 0.66;
@@ -274,7 +311,26 @@ em {
   display: block;
   font-style: normal;
   font-weight: 700;
+}
+ul,
+dl,
+dd {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   margin: 20px 0 26px;
+}
+.tags li {
+  padding: 5px 10px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 13px;
 }
 .project-links {
   display: flex;
@@ -296,6 +352,7 @@ article a:hover {
   position: relative;
   aspect-ratio: 1.48;
   overflow: hidden;
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   container-type: inline-size;
 }
@@ -304,27 +361,13 @@ article a:hover {
   height: 100%;
   object-fit: cover;
   position: absolute;
-  filter: saturate(0.8);
   transition: transform 340ms ease;
 }
 article:hover img {
   transform: scale(1.04);
 }
-.art strong {
-  position: relative;
-  color: white;
-  font-size: 11cqw;
-  letter-spacing: -0.07em;
-  text-shadow: 0 4px 30px #000000aa;
-}
-.art:has(strong) img {
-  filter: saturate(0.8) brightness(0.72);
-}
-.art .pathly {
-  font: italic 16cqw Georgia;
-}
 .art:has(.directory) {
-  background: #26262b;
+  background: radial-gradient(ellipse at 50% 60%, #5a0f1b, #1b1113 75%);
 }
 .directory {
   width: 70%;
@@ -385,6 +428,37 @@ article:hover img {
 .job > small {
   color: var(--accent);
 }
+.job > .current::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-left: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.highlights li {
+  position: relative;
+  padding-left: 22px;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.65;
+}
+.highlights li + li {
+  margin-top: 10px;
+}
+.highlights li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.75em;
+  width: 10px;
+  height: 2px;
+  background: var(--accent);
+}
+.job .tags {
+  margin-bottom: 0;
+}
 .job h3 {
   font-size: 24px;
   margin: 0;
@@ -402,6 +476,27 @@ article:hover img {
 #about p {
   margin-bottom: 18px;
 }
+#about h3 {
+  font-size: 24px;
+  letter-spacing: -0.04em;
+  margin: 44px 0 14px;
+}
+.facts div {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  line-height: 1.5;
+}
+.facts dt {
+  color: var(--accent);
+}
+.facts span {
+  display: block;
+  color: var(--muted);
+  font-weight: 500;
+}
 #contact {
   background: var(--red);
   color: white;
@@ -413,28 +508,64 @@ article:hover img {
 #contact h2 {
   margin-bottom: 20px;
 }
-#contact a {
+#contact .email {
   font-size: clamp(19px, 3vw, 40px);
   letter-spacing: -0.04em;
 }
-#contact a:hover {
+#contact .email:hover {
+  color: white;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-#contact a:focus-visible {
+#contact :focus-visible {
   outline-color: white;
 }
-#contact svg {
+#contact .email svg {
   width: 1em;
   height: 1em;
 }
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 36px;
+}
+.contact-actions > * {
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 1px solid #ffffff80;
+  border-radius: var(--radius);
+  font: inherit;
+}
+.contact-actions > :hover {
+  background: white;
+  border-color: white;
+  color: var(--accent-strong);
+}
+.missing {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  min-height: 100vh;
+}
+.missing h1 {
+  font-size: clamp(48px, 9vw, 120px);
+}
+.missing .primary {
+  margin-top: 32px;
+}
 footer {
-  padding: 32px 0;
+  padding: 20px 0;
+}
+footer > a {
+  min-height: 44px;
 }
 @media (max-width: 1000px) {
   .stack {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 22px;
     font-size: 14px;
   }
@@ -444,11 +575,14 @@ footer {
   .job {
     grid-template-columns: 36% 1fr;
   }
-  .job p {
+  .job > :last-child {
     grid-column: 2;
   }
 }
 @media (max-width: 760px) {
+  :root {
+    scroll-padding-top: 68px;
+  }
   header {
     height: 68px;
   }
@@ -519,6 +653,12 @@ footer {
   .job h3 {
     margin-top: 12px;
   }
+  .job em {
+    margin-bottom: 16px;
+  }
+  #contact .email {
+    font-size: clamp(15px, 5.2vw, 32px);
+  }
   footer {
     font-size: 12px;
     flex-wrap: wrap;
@@ -527,6 +667,10 @@ footer {
   footer .social {
     order: 3;
     width: 100%;
+    margin-left: -11px;
+  }
+  .facts div {
+    grid-template-columns: 110px 1fr;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -540,9 +684,6 @@ footer {
 @media (max-width: 360px) {
   .status {
     font-size: 11px;
-  }
-  .actions {
-    gap: 18px;
   }
   .primary {
     gap: 10px;
@@ -606,5 +747,52 @@ footer {
     to {
       transform: translateY(0) scale(1) rotate(0deg);
     }
+  }
+}
+
+/* Scroll-linked motion runs in CSS. Browsers without support, and visitors who
+   prefer reduced motion, get the finished layout. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    header::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 1px;
+      background: var(--accent);
+      transform-origin: left;
+      animation: progress linear both;
+      animation-timeline: scroll(root);
+    }
+    section:not(.hero) > h2,
+    article > *,
+    .job,
+    #about > div > *,
+    #contact {
+      animation: reveal ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 220px;
+    }
+  }
+  @keyframes progress {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(36px);
+    }
+  }
+}
+/* Keeps the heading beside its column while the longer details scroll. */
+@media (min-width: 761px) {
+  #about {
+    align-items: start;
+  }
+  #about h2 {
+    position: sticky;
+    top: 120px;
   }
 }
