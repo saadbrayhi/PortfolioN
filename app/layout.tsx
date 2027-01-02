@@ -19,6 +19,11 @@ export const metadata: Metadata = {
   title: { default: title, template: `%s — ${profile.name}` },
   description,
   alternates: { canonical: "/" },
+  // Test deployments share the production content, so keep them out of search.
+  robots:
+    process.env.VERCEL_ENV === "preview"
+      ? { index: false, follow: false }
+      : undefined,
   icons: { icon: "/assets/favicon.svg" },
   openGraph: {
     type: "website",

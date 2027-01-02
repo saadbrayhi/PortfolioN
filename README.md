@@ -8,9 +8,16 @@ Use Node.js 24 and npm. Run `npm ci` and `npm run dev`. On Windows PowerShell, u
 
 Run `npm run lint`, `npm run typecheck` and `npm run build`. To verify the exported site run `python3 -m http.server 8080 -d out`. Test mobile navigation and Escape, project links, SB replay and reduced motion.
 
-## Cloudflare Pages
+## Deployment
 
-Keep the existing Pages project and GitHub connection. Set the production branch to `main`, build command to `npm run build`, output directory to `out` and root to the repository root. Use Node 24. Save these settings before deploying the migration. Pushes to main trigger production builds when automatic deployments are enabled.
+Vercel builds the site and Cloudflare manages the DNS for saadbrayhi.me.
+
+| Site       | Branch       | Address                    |
+| ---------- | ------------ | -------------------------- |
+| Test       | `improvePRC` | https://test.saadbrayhi.me |
+| Production | `main`       | https://saadbrayhi.me      |
+
+Push changes to `improvePRC` and review them on the test site. Once everything is approved, merge `improvePRC` into `main` to update production. Test builds are marked `noindex` so search engines only list production.
 
 ## Artwork and credits
 
