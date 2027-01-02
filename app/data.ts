@@ -76,7 +76,15 @@ export const jobs: Job[] = [
       "I built vehicle registration and editing for a car rental platform, including automatic vehicle lookup from Dutch license plates through RDW.",
       "I implemented authentication across Angular and Ionic clients, secured mobile tokens and developed interfaces in nine languages.",
     ],
-    stack: ["Angular", "Ionic"],
+    stack: [
+      "Angular",
+      "Ionic",
+      "NestJS",
+      "TypeScript",
+      "TypeORM",
+      "PostgreSQL",
+      "Docker",
+    ],
   },
   {
     start: "2024-11",
@@ -88,14 +96,14 @@ export const jobs: Job[] = [
       "I added an owner dashboard, cancellations and automated customer notifications.",
       "I also delivered web apps for hospitality clients and contributed to a retail point-of-sale system.",
     ],
-    stack: [],
+    stack: ["Next.js", "React", "TypeScript", "Prisma", "PostgreSQL"],
   },
 ];
 
 export const skills = [
   ["Frontend", "TypeScript, React, Next.js, Angular, Ionic"],
   ["Backend", "Node.js, NestJS, C#/.NET, Python, REST APIs"],
-  ["Data", "PostgreSQL, Prisma, Supabase, Dataverse"],
+  ["Data", "PostgreSQL, Prisma, TypeORM, Supabase, Dataverse"],
   ["Platforms", "Docker, Vercel, Render, Power Platform"],
 ];
 

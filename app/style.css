@@ -466,9 +466,9 @@ article:hover img {
   content: "";
   position: absolute;
   left: 0;
-  top: 0.8em;
+  top: 0.75em;
   width: 10px;
-  height: 1px;
+  height: 2px;
   background: var(--accent);
 }
 .job .tags {
