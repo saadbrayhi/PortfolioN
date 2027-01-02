@@ -59,7 +59,7 @@ export const jobs: Job[] = [
   {
     start: "2026-10",
     title: "Software Engineer",
-    company: "VNEXT Technologies, Dubai",
+    company: "VNEXT Technologies, Dubai (Remote)",
     highlights: [
       "I develop C#/.NET plug-ins and custom APIs for lead qualification, opportunity stages and pricing in a Dataverse sales CRM.",
       "I protect sales records with role checks, transactions and optimistic concurrency.",
@@ -82,7 +82,7 @@ export const jobs: Job[] = [
     start: "2024-11",
     end: "2025-11",
     title: "Full-Stack Developer",
-    company: "TechNova, Remote, Lebanon",
+    company: "TechNova, Lebanon (Remote)",
     highlights: [
       "I built a real-time reservation system that checks availability to prevent double bookings.",
       "I added an owner dashboard, cancellations and automated customer notifications.",
