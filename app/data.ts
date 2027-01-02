@@ -2,7 +2,7 @@ export const projects = [
   {
     name: "EarthPulse",
     category: "NASA Space Apps Challenge 2026",
-    image: "wetlands.webp",
+    image: "earthpulse-preview.webp",
     description:
       "I led a six-person team building a wetland monitoring prototype using NASA radar data. I developed the interactive map and connected it to a Python analysis of 6.97 million paired pixels.",
     stack: ["Next.js", "Leaflet", "Python", "Rasterio"],
@@ -14,11 +14,11 @@ export const projects = [
   {
     name: "Pathly",
     category: "Study abroad",
-    image: "france.jpg",
+    image: "pathly-preview.webp",
     description:
-      "I led three teammates in building a platform where students can explore study options and request guidance. I organized the backend into routes, services and repositories, moved static content into PostgreSQL and deployed the site on Vercel.",
+      "I led three teammates in building a platform where students can explore study options and request guidance. I organized the backend into routes, services and repositories, moved static content into PostgreSQL with Prisma, added support requests and deployed the site on Vercel with a custom domain.",
     stack: ["Next.js", "Prisma", "PostgreSQL", "Vercel"],
-    links: [["https://pathly-mocha.vercel.app/", "Live demo"]],
+    links: [["https://pathly.syntai.si/", "Live demo"]],
   },
   {
     name: "SkillTrade",
@@ -61,9 +61,9 @@ export const jobs: Job[] = [
     title: "Software Engineer",
     company: "VNEXT Technologies, Dubai (Remote)",
     highlights: [
-      "I develop C#/.NET plug-ins and custom APIs for lead qualification, opportunity stages and pricing in a Dataverse sales CRM.",
+      "I develop C#/.NET plug-ins and custom APIs for a Dataverse sales CRM, using a layered architecture to support lead qualification, opportunity stages and pricing.",
       "I protect sales records with role checks, transactions and optimistic concurrency.",
-      "I also build JavaScript commands and contribute to React and TypeScript components for Power Apps.",
+      "I build JavaScript command-bar integrations and contribute to React and TypeScript components for Power Apps (PCF).",
     ],
     stack: ["C#", ".NET", "Dataverse", "Power Apps", "React", "TypeScript"],
   },
@@ -73,8 +73,11 @@ export const jobs: Job[] = [
     title: "Full-Stack Developer",
     company: "Freelance, Netherlands",
     highlights: [
-      "I built vehicle registration and editing for a car rental platform, including automatic vehicle lookup from Dutch license plates through RDW.",
-      "I implemented authentication across Angular and Ionic clients, secured mobile tokens and developed interfaces in nine languages.",
+      "I contributed to a car rental platform across web, mobile and backend applications in an Nx monorepo.",
+      "I built vehicle registration and editing, with details filled in from Dutch license plates through RDW, using Angular Signal Forms and NgRx Signal Store.",
+      "I implemented authentication, JWT handling and secure mobile token storage across several clients.",
+      "I refactored shared TypeScript contracts, validation rules and UI components to keep the frontend and backend consistent.",
+      "I developed interfaces in nine languages and tested features with Docker, Android emulators and physical devices.",
     ],
     stack: [
       "Angular",
@@ -92,19 +95,30 @@ export const jobs: Job[] = [
     title: "Full-Stack Developer",
     company: "TechNova, Lebanon (Remote)",
     highlights: [
-      "I built a real-time reservation system that checks availability to prevent double bookings.",
-      "I added an owner dashboard, cancellations and automated customer notifications.",
-      "I also delivered web apps for hospitality clients and contributed to a retail point-of-sale system.",
+      "I built a real-time reservation system with Next.js, Node.js, Prisma and PostgreSQL that checks availability and prevents double bookings.",
+      "I created a booking dashboard for business owners and added confirmations, cancellations and automated customer notifications.",
+      "I delivered Next.js and React applications for restaurants, hotels and coffee shops and contributed to a retail point-of-sale system.",
     ],
     stack: ["Next.js", "React", "TypeScript", "Prisma", "PostgreSQL"],
   },
 ];
 
 export const skills = [
-  ["Frontend", "TypeScript, React, Next.js, Angular, Ionic"],
-  ["Backend", "Node.js, NestJS, C#/.NET, Python, REST APIs"],
-  ["Data", "PostgreSQL, Prisma, TypeORM, Supabase, Dataverse"],
-  ["Platforms", "Docker, Vercel, Render, Power Platform"],
+  ["Languages", "TypeScript, JavaScript, C#, C, Python"],
+  [
+    "Frontend and mobile",
+    "React, Next.js, Angular, Ionic, Capacitor, PrimeNG, HTML, CSS/SCSS",
+  ],
+  [
+    "Backend and APIs",
+    "Node.js, NestJS, Express.js, .NET, REST APIs, JWT, Swagger/OpenAPI",
+  ],
+  ["Databases", "PostgreSQL, Prisma, TypeORM, Supabase, Neon"],
+  [
+    "Power Platform",
+    "Dataverse, model-driven Power Apps, Power Apps Component Framework (PCF)",
+  ],
+  ["Tools", "Git, Docker, Nx, CI, Postman, Vercel, Render"],
 ];
 
 export const education = [
@@ -124,4 +138,5 @@ export const profile = {
   url: "https://saadbrayhi.me",
   github: "https://github.com/saadbrayhi",
   linkedin: "https://www.linkedin.com/in/saad-brayhi-425784397",
+  cv: "/assets/Saad-Al-Brayhi-CV.pdf",
 };

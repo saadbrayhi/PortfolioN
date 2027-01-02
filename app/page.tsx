@@ -4,7 +4,13 @@ import Figure from "./figure";
 import CopyEmail from "./copy-email";
 import { CurrentYear, YearsOfExperience } from "./current";
 import { education, jobs, profile, projects, skills } from "./data";
-import { ArrowDown, ArrowUpRight, ArrowUp, Globe2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  ArrowUp,
+  Download,
+  Globe2,
+} from "lucide-react";
 
 const careerStart = jobs.map((job) => job.start).sort()[0];
 const personJsonLd = {
@@ -66,23 +72,17 @@ function Socials() {
 }
 function Artwork({ project }: { project: (typeof projects)[number] }) {
   return (
-    <div
-      className={project.name === "EarthPulse" ? "art map" : "art"}
-      aria-hidden="true"
-    >
+    <div className="art">
       {project.image ? (
-        <>
-          <img loading="lazy" alt="" src={"/assets/" + project.image} />
-          {project.name !== "SkillTrade" && (
-            <strong
-              className={project.name === "Pathly" ? "pathly" : undefined}
-            >
-              {project.name}
-            </strong>
-          )}
-        </>
+        <img
+          loading="lazy"
+          width="1440"
+          height="973"
+          alt={"Screenshot of " + project.name}
+          src={"/assets/" + project.image}
+        />
       ) : (
-        <div className="directory">
+        <div className="directory" aria-hidden="true">
           <b>Users</b>
           <div className="search">Search users</div>
           {["AL", "MS", "JS", "RK"].map((initials) => (
@@ -120,12 +120,15 @@ export default function Page() {
               Brayhi
             </h1>
             <p>
-              I build web and mobile applications for hospitality, retail and
-              car rental businesses using TypeScript, REST APIs and PostgreSQL.
+              I build web and mobile applications with TypeScript, REST APIs and
+              PostgreSQL, and work on an enterprise sales CRM with C#/.NET.
             </p>
             <div className="actions">
               <a className="primary" href="#projects">
                 View projects <ArrowDown />
+              </a>
+              <a className="secondary" href={profile.cv} download>
+                Download CV <Download aria-hidden="true" />
               </a>
               <Socials />
             </div>
@@ -151,6 +154,7 @@ export default function Page() {
             "Angular",
             "Node.js",
             "NestJS",
+            "C#/.NET",
             "PostgreSQL",
             "Docker",
           ].map((name, i) => (
@@ -168,6 +172,7 @@ export default function Page() {
                     "angular",
                     "nodedotjs",
                     "nestjs",
+                    "dotnet",
                     "postgresql",
                     "docker",
                   ][i] +
@@ -263,6 +268,9 @@ export default function Page() {
           </a>
           <div className="contact-actions">
             <CopyEmail email={profile.email} />
+            <a href={profile.cv} download>
+              Download CV <Download aria-hidden="true" />
+            </a>
             <a href={profile.linkedin}>
               LinkedIn <ArrowUpRight aria-hidden="true" />
             </a>

@@ -4,7 +4,7 @@
 
 ## Development
 
-Use Node.js 24 and npm. Run `npm ci` and `npm run dev`. On Windows PowerShell, use `npm.cmd ci` and `npm.cmd run dev`. Open http://localhost:3000. Edit featured projects, roles, skills and education in `app/data.ts`, page sections in `app/page.tsx` and styles in `app/style.css`. Role dates use `YYYY-MM`; the years of experience and the copyright year are calculated from the current date.
+Use Node.js 24 and npm. Run `npm ci` and `npm run dev`. On Windows PowerShell, use `npm.cmd ci` and `npm.cmd run dev`. Open http://localhost:3000. Edit featured projects, roles, skills and education in `app/data.ts`, page sections in `app/page.tsx` and styles in `app/style.css`. Role dates use `YYYY-MM`; the years of experience and the copyright year are calculated from the current date. The downloadable CV is `public/assets/Saad-Al-Brayhi-CV.pdf`; leave private details such as a phone number out of it.
 
 Run `npm run lint`, `npm run typecheck` and `npm run build`. To verify the exported site run `python3 -m http.server 8080 -d out`. Test mobile navigation and Escape, project links, SB replay and reduced motion.
 
@@ -23,4 +23,4 @@ Push changes to `improvePRC` and review them on the test site. Once everything i
 
 The infinity ribbon in `app/monogram.worker.js` forms the SB monogram in a dedicated worker using OffscreenCanvas and WebGL 2. The page serves a responsive still image until the first rendered frame is ready. The still image remains visible with reduced motion or when worker rendering is unavailable. Click or tap the animated monogram, or focus it and press Enter or Space to replay.
 
-Self-hosted Manrope (OFL), Lucide icons (ISC) and technology marks from Simple Icons. License files are in public/assets. Project artwork uses Pathly destination imagery and NASA GIBS imagery from EarthPulse (February 15, 2026).
+Self-hosted Manrope (OFL), Lucide icons (ISC) and technology marks from Simple Icons. License files are in public/assets. Project previews are screenshots of EarthPulse, Pathly and SkillTrade.
